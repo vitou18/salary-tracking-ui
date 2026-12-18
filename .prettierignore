@@ -1,0 +1,7 @@
+dist
+coverage
+storybook-static
+pnpm-lock.yaml
+docs/api
+docs/design
+src/api/schema.d.ts

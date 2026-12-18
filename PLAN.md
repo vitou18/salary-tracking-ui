@@ -1,0 +1,294 @@
+# Salary Tracking — UI project plan
+
+Repository: `salary-tracking-ui` · Status: plan only, no code yet · As of 2026-12-14
+
+The UI is a single-page web app built with **React + Tailwind CSS**, deployed to **Cloudflare Pages**. It talks **only to the API** (`/api/v1`) and never to Supabase. Each module's screens are built only after that module's API and API docs pack are delivered.
+
+Design source: the Salary Tracking design canvas, with the **Screens** page for layouts and the **Components & icons** page for the template (colours, type, buttons, inputs, cards, navigation, 30 icons).
+
+---
+
+## 1. Overview
+
+Each user sets a monthly salary, logs spending, and sees where the money goes, with a warning when today's spending is too high.
+
+Screens in v1:
+
+- Log in, Register (with quick setup: income, currency), Forgot and Reset password
+- Dashboard: summary cards, overspend banner, "where your money goes", daily chart, recent spending
+- Add / edit spending (pop-up)
+- Reports: month switcher, daily chart vs limit, by category vs last month, past months, searchable spending list, CSV export
+- Settings tabs: Profile & app, Salary & income, Categories, Spending alerts
+
+## 2. Scope
+
+| In scope (v1)                                              | Out of scope                                      |
+| ---------------------------------------------------------- | ------------------------------------------------- |
+| Responsive web: desktop first, usable at phone width       | Native mobile app, offline mode                   |
+| Light and dark mode                                        | Custom themes per user                            |
+| English and Khmer                                          | Other languages                                   |
+| USD and KHR, one at a time: the currency the user selected | Currency conversion, both currencies side by side |
+| Alerts shown as a banner in the app                        | Email, SMS or push notifications                  |
+| CSV download (file comes from the API)                     | PDF export, printing layouts                      |
+| Email + password auth screens                              | Google or social login buttons                    |
+
+**Rules:** only open-source packages; no Supabase keys or calls in the UI; build only from the design and the API docs.
+
+## 3. Tech stack
+
+| Need                         | Choice                                                                                                                  | Licence    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Language                     | TypeScript 5                                                                                                            | Apache-2.0 |
+| Framework and build          | React 18 + Vite 5                                                                                                       | MIT        |
+| Styling                      | Tailwind CSS 3 (tokens from the Components & icons page)                                                                | MIT        |
+| Routing                      | React Router 6                                                                                                          | MIT        |
+| Server data, caching         | TanStack Query 5                                                                                                        | MIT        |
+| HTTP client                  | Axios (one instance with `withCredentials: true`, CSRF header, and an interceptor that sends the user to Log in on 401) | MIT        |
+| API types                    | openapi-typescript, generated from the API's `openapi.json`                                                             | MIT        |
+| Forms and validation         | React Hook Form + Zod                                                                                                   | MIT        |
+| Charts                       | Recharts                                                                                                                | MIT        |
+| Icons                        | Lucide (lucide-react), matching the icon sheet                                                                          | ISC        |
+| Dates                        | date-fns + date-fns-tz                                                                                                  | MIT        |
+| Translation                  | i18next + react-i18next                                                                                                 | MIT        |
+| Khmer font                   | Noto Sans Khmer (self-hosted font files)                                                                                | OFL        |
+| Accessible pop-ups, menus    | Headless UI                                                                                                             | MIT        |
+| Component workshop           | Storybook                                                                                                               | MIT        |
+| Unit and component tests     | Vitest + React Testing Library                                                                                          | MIT        |
+| End-to-end tests             | Playwright                                                                                                              | Apache-2.0 |
+| Mock API before the real one | MSW (Mock Service Worker), from `openapi.json`                                                                          | MIT        |
+
+**Tooling:** Git, pnpm, ESLint, Prettier, Husky + lint-staged, Wrangler CLI (for Pages), GitHub Actions or GitLab CI. No Docker.
+
+## 4. How the UI fits in
+
+```mermaid
+flowchart LR
+  B["Browser"] --> CF["Cloudflare<br/>DNS · TLS · CDN"]
+  CF -->|app.example.com| P["Cloudflare Pages<br/>React build (static files)"]
+  CF -->|/api/*| W["API Worker<br/>Express"]
+  P -. "Axios calls /api/v1, HttpOnly cookies sent by the browser" .-> W
+  W --> H["Hyperdrive"] --> S["Supabase Cloud<br/>PostgreSQL only"]
+```
+
+- UI and API share one domain (`/api/*` is routed to the Worker), so no cross-origin setup is needed in production.
+- Session uses **HttpOnly cookies only**, set by the API. The UI never sees, stores or sends a token: no localStorage, no sessionStorage, no `Authorization` header. The browser sends the cookies by itself.
+- Axios sends `X-Requested-With: salary-tracking` on every request that changes data (the API's CSRF check).
+- On a 401, the Axios interceptor clears the cached user and sends the user to Log in (one session cookie, no refresh step).
+- "Am I logged in?" comes from `GET /me` on app start, not from anything stored in the browser.
+- Every request and response type comes from the generated `openapi.json` types, never hand-written.
+
+**Environments:** local (Vite dev server, proxying `/api` to `wrangler dev` or to MSW mocks), preview (Pages preview URL per branch, against the staging API), production (`main` → Pages production).
+
+## 5. Folder structure
+
+```
+salary-tracking-ui/
+  src/
+    main.tsx  App.tsx  router.tsx
+    api/               axios client, interceptors, generated types (openapi-typescript)
+    components/ui/     Button, Input, Select, Textarea, Toggle, Checkbox, Segmented,
+                       Chip, Badge, ProgressBar, Icon, Card, StatCard, AlertBanner,
+                       Modal, Table, Tabs, Pagination, MonthSwitcher, EmptyState, Skeleton
+    layouts/           AuthLayout, AppLayout (sidebar + top bar)
+    features/
+      auth/            pages, forms, useLogin, useRegister …
+      dashboard/
+      expenses/        AddSpendingModal, useExpenses, useCreateExpense …
+      reports/
+      settings/        profile/, income/, categories/, alerts/
+    hooks/             useAuth, useMonth, useCurrency
+    i18n/              en.json  km.json
+    lib/               money format, date helpers, query keys
+    mocks/             MSW handlers generated from openapi.json
+    styles/            tailwind.css (design tokens)
+  tests/e2e/           Playwright flows
+  public/_redirects    SPA fallback for Cloudflare Pages
+  tailwind.config.ts  vite.config.ts  .env.example
+```
+
+Each feature folder holds its pages, its own components and its TanStack Query hooks.
+
+## 6. Pages and routes
+
+| Route                             | Screen                 | API it needs                    |
+| --------------------------------- | ---------------------- | ------------------------------- |
+| /login                            | Log in                 | Auth                            |
+| /register                         | Register + quick setup | Auth, Income                    |
+| /forgot-password, /reset-password | Password reset         | Auth                            |
+| /                                 | Dashboard              | Dashboard, Alerts               |
+| (pop-up on any page)              | Add / edit spending    | Expenses, Categories, Recurring |
+| /reports                          | Reports                | Reports, Expenses               |
+| /settings/profile                 | Profile & app          | Profile                         |
+| /settings/income                  | Salary & income        | Income                          |
+| /settings/categories              | Categories             | Categories                      |
+| /settings/alerts                  | Spending alerts        | Alerts                          |
+
+## 7. Modules, phases and slices (UI side)
+
+A **phase** has one clear result. A **slice** is one task of about half a day to two days. Feature modules start only when their **API docs pack** is delivered, then run **UI → UI test**.
+
+### M0 — Foundation
+
+**Phase 0.1 — Repository and tooling**
+
+- [x] Create repo, `main` and `develop`, protected merge rules _(protection is set on the Git host once the remote exists)_
+- [x] TypeScript, ESLint, Prettier, Husky + lint-staged
+- [x] README: run locally in under 10 minutes
+
+**Phase 0.2 — App skeleton**
+
+- [ ] Vite + React + TypeScript, Tailwind with the design tokens
+- [ ] Router with AuthLayout and AppLayout (sidebar, top bar), 404 page
+- [ ] Axios client, TanStack Query provider, i18next with `en` and `km`
+- [ ] Dark mode on the `html` class
+- [ ] Type generation script from the API's `openapi.json`; MSW set up
+
+**Phase 0.3 — CI/CD**
+
+- [ ] Pipeline on every merge request: lint, type check, unit tests
+- [ ] Cloudflare Pages project: preview per branch, `main` to production
+- [ ] `_redirects` SPA fallback
+
+### M3 — Component library (from the Components & icons page)
+
+Needs no API, so it starts on day one.
+
+**Phase 3.1 — Tokens**
+
+- [ ] Colours, category colours, type sizes, spacing, radius as Tailwind theme, light and dark
+
+**Phase 3.2 — Base components**
+
+- [ ] Button (primary, secondary, tonal, text, danger, icon, disabled)
+- [ ] Input (with error state), Select, Textarea
+- [ ] Toggle, Checkbox, Segmented control, Chip, Badge, ProgressBar, Icon
+
+**Phase 3.3 — Composite components**
+
+- [ ] Card, StatCard, AlertBanner, Modal, Table, Tabs, Pagination, MonthSwitcher
+- [ ] Empty, loading (skeleton) and error states
+- [ ] Storybook story for each, with keyboard and contrast checks
+
+### M2 — Auth screens _(after the auth docs pack)_
+
+- **2.1 UI:**
+  - [ ] Log in page
+  - [ ] Register page with quick setup (income, currency)
+  - [ ] Forgot and reset password pages
+  - [ ] Session via one HttpOnly cookie: `GET /me` on start, go to Log in on 401, protected routes, log out (API clears the cookie)
+  - [ ] Settings › Profile: list of signed-in devices with "sign out" per device (`/auth/sessions`)
+- **2.2 Test:** register → log in → log out; wrong password message; expired session goes back to log in
+
+### M4 — Salary & income
+
+- **4.1 UI:** Settings › Salary & income: mode switch, default amount in USD and/or KHR, payday; income-by-month list (add, edit, delete)
+- **4.2 Test:** saving the default; overriding a month; deleting the override
+
+### M5 — Categories
+
+- **5.1 UI:** Settings › Categories list with spent and budget status; add/edit form (name, colour, budget and its currency); delete with confirm
+- **5.2 Test:** duplicate name shows the API error; archived category still shows in old reports
+
+### M6 — Spending
+
+- **6.1 UI:**
+  - [ ] Add spending pop-up: amount with a USD/KHR switch (default from profile), name, category chips (with "Manage" link), date, paid with, note, repeat monthly
+  - [ ] Live hint: "today after this: $41.00 of $11.29 limit"
+  - [ ] Edit and delete an item
+- **6.2 Test:** validation messages; item appears on dashboard and report after save
+
+### M7 — Dashboard
+
+- **7.1 UI:**
+  - [ ] Summary cards (income, spent, remaining, safe per day) in the selected currency, and month picker
+  - [ ] "Where your money goes" bars and daily chart with the limit line
+  - [ ] Overspend banner and recent spending table
+- **7.2 Test:** numbers match the demo month from the API
+
+### M8 — Reports
+
+- **8.1 UI:**
+  - [ ] Month switcher, summary and daily chart in the selected currency
+  - [ ] By-category table (clicking filters the list) and past 6 months
+  - [ ] Spending list: search by name, category filters, grouped by day, pagination
+  - [ ] Export button (downloads the CSV)
+- **8.2 Test:** search "coffee"; filter + totals agree; export downloads
+
+### M9 — Spending alerts
+
+- **9.1 UI:**
+  - [ ] Settings › Spending alerts: daily limit auto/custom for each currency, switches, threshold pills, preview
+  - [ ] Dashboard banner driven by `/alerts/current`
+- **9.2 Test:** each switch on and off changes the banner
+
+### M10 — Profile & app settings
+
+- **10.1 UI:**
+  - [ ] Settings › Profile & app: name, email, default currency, language, dark mode, change password, log out
+  - [ ] The selected currency formatted everywhere ($ 12.50 or ៛ 50,000), never mixed or summed with the other
+  - [ ] Full Khmer translation; Khmer font check on every screen
+- **10.2 Test:** switch language and currency, reload, settings kept
+
+### M11 — Release
+
+- [ ] Accessibility pass: keyboard, focus, labels, contrast (4.5:1)
+- [ ] Performance: code-split routes, Lighthouse check on dashboard and reports
+- [ ] Playwright full flow on the Pages preview against staging API
+- [ ] User acceptance test, fix list, production release v1.0
+
+## 8. Delivery order (UI track)
+
+| Milestone      | UI work                                  | Starts when                                 | Gate                             |
+| -------------- | ---------------------------------------- | ------------------------------------------- | -------------------------------- |
+| 1 · Foundation | M0, M3 tokens + base components          | Day one                                     | App shell runs on Pages preview  |
+| 2 · Accounts   | M3 composite components, M2 auth screens | Auth docs pack delivered                    | A user can register and log in   |
+| 3 · Core data  | M4, M5 settings screens, M6 spending     | Income, categories, expenses docs delivered | Spending can be logged in the UI |
+| 4 · Insights   | M7 dashboard, M8 reports, M9 alerts      | Dashboard, reports, alerts docs delivered   | Dashboard is live                |
+| 5 · Release    | M10 settings + Khmer, M11                | Profile docs delivered                      | v1.0 in production               |
+
+## 9. Working rules
+
+**A slice is done when:**
+
+1. Merged through a reviewed merge request; lint, types and tests pass
+2. The screen matches the design in light and dark mode
+3. Works at 1440 px and at phone width
+4. Keyboard usable, labelled for screen readers
+5. Loading, empty and error states handled
+6. Text comes from `en.json` / `km.json`, not hard-coded
+
+| Do                                               | Don't                                                     |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| Build from the API docs pack and generated types | Read API code, or guess fields                            |
+| Use the shared components from `components/ui`   | Restyle buttons or inputs one-off per page                |
+| Format money and dates with the shared helpers   | Do maths on amounts with floats in components             |
+| Keep all server data in TanStack Query           | Copy API data into global state by hand                   |
+| Use only open-source packages                    | Add paid UI kits, paid icons or paid analytics            |
+| Keep secrets out of the UI                       | Put any Supabase URL or key in the UI                     |
+| Let the browser carry the session cookie         | Store tokens in localStorage, sessionStorage or JS memory |
+| Stay inside v1 scope                             | Add screens not in the design                             |
+
+## 10. Risks and open questions
+
+| Risk                               | Effect         | Plan                                                   |
+| ---------------------------------- | -------------- | ------------------------------------------------------ |
+| API docs late                      | UI waits       | Start M3 on day one; use MSW mocks from `openapi.json` |
+| Khmer text breaks layouts          | Cut-off labels | Check every screen in Khmer before a module is done    |
+| Charts slow on big months          | Laggy reports  | API returns daily totals, not raw items, for charts    |
+| Design and API disagree on a field | Rework         | Raise it in the docs review before building            |
+
+**Decisions (2026-12-14)**
+
+- ~~USD and KHR side by side~~ _(replaced 2026-12-18, below)_
+- Export: CSV only
+- Reports show 6 months of history by default
+- Production database: Supabase free plan (API side)
+
+**Decisions (2026-12-18)**
+
+- **One currency at a time.** The UI does not repeat cards, charts or tables for $ and ៛. It shows only the currency the user selected: their profile `defaultCurrency` to start with, changeable from the app. The API still returns one block per currency; the UI picks the selected block. Amounts are never added across currencies. If the selected currency has no block, the screen shows its empty state.
+- **No `openapi.json` yet.** The API docs pack is Markdown plus `.http` files. Until the API publishes `openapi.json`, request and response types are written once in `src/api/types.ts` straight from the docs pack, then replaced by generated types.
+
+**Still open**
+
+- [ ] Who translates and checks the Khmer text?
