@@ -15,16 +15,15 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p functions",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "test": "vitest run",
     "test:watch": "vitest",
     "gen:api": "node scripts/gen-api.mjs",
     "prepare": "husky",
-    "pages:dev": "wrangler pages dev dist",
-    "pages:deploy": "wrangler pages deploy dist",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "worker:dev": "wrangler dev"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [

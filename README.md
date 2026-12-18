@@ -2,7 +2,7 @@
 
 `salary-tracking-ui`: the browser app for Salary Tracking. Each user sets a monthly salary, logs
 spending, and sees where the money goes. It is built with React and Tailwind CSS, deployed to
-Cloudflare Pages, and talks **only** to the API at `/api/v1`.
+Cloudflare (a Worker with static assets), and talks **only** to the API at `/api/v1`.
 
 - Plan and slice checklist: [PLAN.md](PLAN.md)
 - API docs pack, one page per module: [docs/api/](docs/api/)
@@ -46,7 +46,7 @@ archived category. Accounts saved in this browser before a module arrived lack i
 | `pnpm lint` / `pnpm lint:fix`       | ESLint over the whole repo                                                                                                   |
 | `pnpm typecheck`                    | `tsc --noEmit`                                                                                                               |
 | `pnpm format` / `pnpm format:check` | Prettier write / check                                                                                                       |
-| `pnpm pages:dev`                    | Serve `dist/` with the Pages Function, like Cloudflare does                                                                  |
+| `pnpm worker:dev`                   | Serve `dist/` through the Worker (`worker/`), like Cloudflare does                                                           |
 | `pnpm gen:api`                      | `src/api/schema.d.ts` from `OPENAPI_URL`, once the API publishes it                                                          |
 
 ## Where things are
@@ -64,34 +64,31 @@ archived category. Accounts saved in this browser before a module arrived lack i
 ## CI and deploys
 
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `develop` and `main`:
-format check, lint, type check, tests, build. When those pass, the build goes to Cloudflare
-Pages with `wrangler pages deploy`:
+format check, lint, type check, unit tests, build, and the Playwright tests. It does not deploy.
 
-| Branch    | Goes to                                                  | `/api` answered by                  |
-| --------- | -------------------------------------------------------- | ----------------------------------- |
-| `main`    | Production (custom domain)                               | API Worker route on the same domain |
-| any other | Preview, `https://<branch>.salary-tracking-ui.pages.dev` | `functions/api` → staging API       |
+**Deploy: Cloudflare Workers Builds.** The app is a Cloudflare Worker with static assets
+(`wrangler.toml`). Cloudflare is connected to this GitHub repo and, on every push, runs
+`pnpm run build` and then `npx wrangler deploy`: `main` goes to production, other branches
+are uploaded as preview versions.
 
-On `*.pages.dev` nothing routes `/api` to the Worker, so the Pages Function in `functions/api/`
-forwards it to `API_ORIGIN` (set in `wrangler.toml`). The app and the API stay on one origin
-and the session cookie works the same as in production. `public/_redirects` sends every other
-path to `index.html` so reloading `/reports` works.
+- Files in `dist/` are served by Cloudflare directly; any other path gets `index.html`, so
+  reloading `/reports` works (`not_found_handling = "single-page-application"`).
+- `/api/*` runs `worker/index.ts`, which forwards it to `API_ORIGIN` (`wrangler.toml`
+  `[vars]`). The app and the API share one origin, so the session cookie is first-party.
 
-**One-time setup (owner):**
+**Cloudflare settings (owner, once):** Workers & Pages → the `salary-tracking-ui` Worker →
+Settings → Build:
 
-1. Create the Pages project: `pnpm exec wrangler pages project create salary-tracking-ui
---production-branch main`.
-2. In the GitHub repo, add secrets `CLOUDFLARE_API_TOKEN` (template "Cloudflare Pages: Edit") and
-   `CLOUDFLARE_ACCOUNT_ID`.
-3. Put the real API hosts in `wrangler.toml` (`API_ORIGIN`, production and preview).
-4. Add the custom domain to the Pages project, and the API Worker route `<domain>/api/*`.
-5. The staging API must accept the preview origins (`https://*.salary-tracking-ui.pages.dev`)
-   in `APP_ORIGIN`, or every change answers `403 CSRF_FAILED`.
-6. Protect `main` and `develop`: pull request with one review, and the **CI / Lint, types,
+1. Build command `pnpm run build`, deploy command `npx wrangler deploy`.
+2. Build variables: `VITE_API_BASE=/api/v1`, `VITE_USE_MOCKS=false`.
+3. The Worker's name in Cloudflare must be `salary-tracking-ui`, the `name` in `wrangler.toml`.
+4. The API must accept the app's origin (its `*.workers.dev` address and any custom domain) in
+   its `APP_ORIGIN`, or every change answers `403 CSRF_FAILED`.
+5. Protect `main` and `develop`: pull request with one review, and the **CI / Lint, types,
    tests, build** check must pass.
 
-Wrangler 4 needs Node 22.19 or later. CI already uses it; locally you only need it for
-`pages:dev` or a manual deploy.
+Wrangler 4 needs Node 22.19 or later (Cloudflare's build already has it); locally you only need
+it for `worker:dev` or a manual deploy.
 
 ## Before each commit
 
@@ -101,7 +98,7 @@ the hook.
 
 ## Branches
 
-- `main`: production. Cloudflare Pages deploys it.
+- `main`: production. Cloudflare Workers Builds deploys it.
 - `develop`: integration. Feature branches (`feat/m6-add-spending`, …) merge here through a
   reviewed merge request.
 

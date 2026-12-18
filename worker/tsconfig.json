@@ -12,5 +12,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["./**/*.ts", "../tests/functions/**/*.ts"]
+  "include": ["./**/*.ts", "../tests/worker/**/*.ts"]
 }

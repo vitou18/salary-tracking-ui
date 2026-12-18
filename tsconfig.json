@@ -23,5 +23,5 @@
     "types": ["vite/client", "vitest/globals", "node"]
   },
   "include": ["src", "*.config.ts", "scripts", ".storybook", "tests/e2e", "playwright.config.ts"],
-  "exclude": ["functions", "tests/functions"]
+  "exclude": ["worker", "tests/worker"]
 }

@@ -102,7 +102,7 @@ salary-tracking-ui/
     mocks/             MSW handlers generated from openapi.json
     styles/            tailwind.css (design tokens)
   tests/e2e/           Playwright flows
-  public/_redirects    SPA fallback for Cloudflare Pages
+  worker/              Cloudflare Worker: forwards /api/* to the API (static files and the SPA fallback come from [assets])
   tailwind.config.ts  vite.config.ts  .env.example
 ```
 
@@ -147,7 +147,7 @@ A **phase** has one clear result. A **slice** is one task of about half a day to
 **Phase 0.3 — CI/CD**
 
 - [x] Pipeline on every merge request: lint, type check, unit tests
-- [x] Cloudflare Pages project: preview per branch, `main` to production _(GitHub Actions + `wrangler pages deploy`; the owner creates the project and adds the two secrets, see README)_
+- [x] Cloudflare Pages project: preview per branch, `main` to production _(GitHub Actions + `wrangler pages deploy`; the owner creates the project and adds the two secrets, see README)_ _(2026-12-18: replaced by a Worker with static assets, deployed by Cloudflare Workers Builds; see decisions)_
 - [x] `_redirects` SPA fallback
 
 ### M3 — Component library (from the Components & icons page)
@@ -298,6 +298,7 @@ Needs no API, so it starts on day one.
 - **Auth screens follow the API where the design differs.** Password hint says 12 characters (the API's rule), not 8. No "Continue with Google" (out of scope), no "Remember me" (every session lasts 30 days and slides; there is nothing to remember), no Terms checkbox (no Terms page exists and the API stores no consent; see open questions).
 - **Quick setup on Register** sends the chosen currency as `defaultCurrency` and, if an income was typed, saves it with `PUT /income-settings` (fixed, payday 1). If that second call fails the account is still created and signed in; the dashboard asks for income again.
 - **`/settings` is the list page from the Settings design** (M10), on phone and desktop. Sub-pages have the round ‹ back button and their name as title; no tabs. Currency and Language open a two-choice pop-up and save at once; Dark mode saves when switched. Edit profile changes the name only: the email is shown with a line saying it cannot change (profile.md §2, §5.7). The timezone is not on any screen in v1 (PLAN 10.1 does not list it; profile.md §3 asks for a confirm if it is ever added).
+- **Deployed as a Cloudflare Worker with static assets, not Pages** (2026-12-18): the owner connected the repo as a Worker (Workers Builds runs `npx wrangler deploy`). `wrangler.toml` serves `dist/` with the single-page-app fallback, and `worker/index.ts` forwards `/api/*` to `API_ORIGIN` (`https://salary-tracking.api.vitou.site`), which the Pages Function did before. GitHub Actions now only checks; Cloudflare deploys. Previews use the same API as production until a staging API exists.
 - **Khmer dates use the app's own month and weekday words** (`src/lib/khmer.ts`), not the browser's: Chrome and Edge ship without Khmer date data and answer "December" for `km-KH`. Digits stay Western, as in amounts.
 - **Change password** asks for the current password, the new one and a confirm; a wrong current password is said on its field; on success the page says this device stays signed in and every other device was logged out (profile.md §4).
 - **Salary & income shows the selected currency only.** One amount field for the default and one per month, in the selected currency. Every save reads the setting first and sends the other currency's values back unchanged, because PUT replaces the whole resource. An empty default amount removes only this currency's default. "Use default again" removes only this currency's override for the month (DELETE is used only when no other currency's override is left).

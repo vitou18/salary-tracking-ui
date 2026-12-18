@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { proxyToApi } from '../../functions/api/[[path]]';
+import { proxyToApi } from '../../worker/apiProxy';
 
-describe('Pages Function /api proxy', () => {
+describe('Worker /api proxy', () => {
   it('forwards method, path, query, headers and body to API_ORIGIN', async () => {
     const fetchImpl = vi.fn(async () => new Response('{}', { status: 201 }));
     const request = new Request('https://feat-x.salary-tracking-ui.pages.dev/api/v1/expenses?a=1', {

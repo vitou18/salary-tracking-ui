@@ -1,15 +1,20 @@
-# Cloudflare Pages project for the web app. Deployed by .github/workflows/ci.yml with
-# `wrangler pages deploy`. This file is the source of truth for the project's settings.
+# The web app as a Cloudflare Worker with static assets. Cloudflare builds it from GitHub
+# (Workers Builds: `pnpm run build`, then `npx wrangler deploy`). `main` is production; other
+# branches are uploaded as preview versions.
 name = "salary-tracking-ui"
-pages_build_output_dir = "dist"
+main = "worker/index.ts"
 compatibility_date = "2026-12-01"
 
-# Where functions/api forwards /api/* on *.pages.dev hosts. On the custom domain the API Worker
-# route answers /api/* before Pages does, so this is only used on pages.dev.
-[vars]
-API_ORIGIN = "https://salary-tracking.api.vitou.site"
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+# Any path that is not a file serves index.html, so React Router handles it.
+not_found_handling = "single-page-application"
+# Only /api/* runs the Worker (worker/index.ts); every other request is a static file.
+run_worker_first = ["/api/*"]
 
-# Branch previews. There is no separate staging API yet, so previews use the same API (and the
-# same accounts and data) as production. TODO(owner): point this at staging once it exists.
-[env.preview.vars]
+# Where worker/index.ts forwards /api/*. There is no separate staging API yet, so preview versions
+# use the same API (and the same accounts and data) as production.
+# TODO(owner): give previews the staging API once it exists.
+[vars]
 API_ORIGIN = "https://salary-tracking.api.vitou.site"

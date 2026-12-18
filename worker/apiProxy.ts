@@ -1,12 +1,7 @@
 /**
- * Cloudflare Pages Function: forwards /api/* to the API so the app and the API share one origin
- * on *.pages.dev too (branch previews). The session cookie is then first-party, exactly as in
- * production, where the API Worker route answers /api/* and this function never runs.
+ * Forwards /api/* to the API (API_ORIGIN), so the app and the API share one origin: the session
+ * cookie is first-party on the app's own host. Used by worker/index.ts.
  */
-interface Env {
-  API_ORIGIN?: string;
-}
-
 export async function proxyToApi(
   request: Request,
   apiOrigin: string | undefined,
@@ -42,6 +37,3 @@ export async function proxyToApi(
     redirect: 'manual',
   });
 }
-
-export const onRequest: PagesFunction<Env> = ({ request, env }) =>
-  proxyToApi(request, env.API_ORIGIN);

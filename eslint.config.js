@@ -45,7 +45,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['functions/**/*.ts', 'tests/functions/**/*.ts'],
+    files: ['worker/**/*.ts', 'tests/worker/**/*.ts'],
     languageOptions: { globals: globals.serviceworker },
   },
   {
