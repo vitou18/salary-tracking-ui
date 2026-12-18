@@ -1,31 +1,25 @@
-import { render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ROUTER_FUTURE, routes } from './router';
-
-const renderAt = (path: string) =>
-  render(
-    <RouterProvider
-      router={createMemoryRouter(routes, { initialEntries: [path], future: ROUTER_FUTURE })}
-      future={{ v7_startTransition: true }}
-    />,
-  );
+import { renderApp } from '@/test/renderApp';
 
 describe('router', () => {
-  it('shows the app layout with navigation on the dashboard', () => {
-    renderAt('/');
-    expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
-    expect(screen.getAllByRole('navigation', { name: 'Main navigation' })).toHaveLength(2);
+  it('shows the app layout with navigation on the dashboard when signed in', async () => {
+    renderApp('/', { signedIn: true });
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Bottom navigation' })).toBeInTheDocument();
   });
 
-  it('shows auth pages without the app navigation', () => {
-    renderAt('/login');
-    expect(screen.getByRole('heading', { level: 1, name: 'Log in' })).toBeInTheDocument();
+  it('shows auth pages without the app navigation', async () => {
+    renderApp('/login');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Welcome back' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 
   it('shows the 404 page for an unknown path', () => {
-    renderAt('/nope');
+    renderApp('/nope');
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 });

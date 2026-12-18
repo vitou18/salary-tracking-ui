@@ -1,19 +1,258 @@
-import { http, HttpResponse } from 'msw';
-import type { ApiErrorBody, Envelope, Me } from '@/api/types';
-import { meFixture } from './fixtures';
+import { http, HttpResponse, type DefaultBodyType, type StrictRequest } from 'msw';
+import type {
+  ApiErrorBody,
+  Envelope,
+  IncomeSettings,
+  IncomeSettingsBody,
+  LoginBody,
+  Me,
+  Paged,
+  RegisterBody,
+  Session,
+} from '@/api/types';
+import { parseAmountInput } from '@/lib/money';
+import { currentUser, getDb, saveDb, startSession, type MockUser } from './db';
 
 /**
- * Mock API, from the docs pack in docs/api/. Each module adds its handlers when its slice is
- * built. Matches any origin so it works in the browser and in Vitest alike.
+ * Mock API, written from the docs pack in docs/api/ (status codes, bodies and messages as the
+ * docs give them). Each module adds its handlers when its slice is built. `*` matches any
+ * origin, so the same handlers serve the browser and Vitest.
  */
 export const API = '*/api/v1';
 
-export const sessionExpired = () =>
+type Details = { field: string; issue: string }[];
+
+export const apiError = (
+  status: number,
+  code: string,
+  message: string,
+  details?: Details,
+): Response =>
   HttpResponse.json<ApiErrorBody>(
-    { error: { code: 'SESSION_EXPIRED', message: 'Your session has ended. Log in again.' } },
-    { status: 401 },
+    { error: { code, message, ...(details ? { details } : {}) } },
+    { status, headers: { 'X-Request-Id': `mock-${crypto.randomUUID().slice(0, 8)}` } },
   );
 
-export const handlers = [
-  http.get(`${API}/me`, () => HttpResponse.json<Envelope<Me>>({ data: meFixture })),
+export const sessionExpired = () =>
+  apiError(401, 'SESSION_EXPIRED', 'Your session has ended. Log in again.');
+
+const invalid = (details: Details) =>
+  apiError(422, 'VALIDATION_ERROR', 'One or more values are not valid.', details);
+
+/** The API's CSRF check (docs/api/auth.md §1). Catches a missing header in the UI's client. */
+function csrfFailed(request: StrictRequest<DefaultBodyType>) {
+  return request.headers.get('x-requested-with') !== 'salary-tracking'
+    ? apiError(403, 'CSRF_FAILED', 'The X-Requested-With header is missing.')
+    : null;
+}
+
+/** The service worker cannot see User-Agent; the page can. */
+const userAgentOf = (request: StrictRequest<DefaultBodyType>) =>
+  request.headers.get('user-agent') ??
+  (typeof navigator !== 'undefined' ? navigator.userAgent : null);
+
+/** Run `handler` with the signed-in user, or answer 401 like the API. */
+function withUser<R>(fn: (user: MockUser) => R) {
+  const user = currentUser();
+  return user ? fn(user) : sessionExpired();
+}
+
+const passwordIssue = (password: string): string | null =>
+  password.length < 12
+    ? 'must be at least 12 characters'
+    : password.length > 256
+      ? 'must be at most 256 characters'
+      : password.trim() === ''
+        ? 'must not be only spaces'
+        : null;
+
+const publicSession = (s: Session & { userId?: string }): Session => {
+  const { userId, ...rest } = s;
+  void userId;
+  return { ...rest, current: s.id === getDb().currentSessionId };
+};
+
+const authHandlers = [
+  http.post(`${API}/auth/register`, async ({ request }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    const body = (await request.json()) as RegisterBody;
+    const email = body.email?.trim().toLowerCase() ?? '';
+    const details: Details = [];
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      details.push({ field: 'email', issue: 'must be an email address' });
+    if (!body.fullName?.trim()) details.push({ field: 'fullName', issue: 'is required' });
+    const pw = passwordIssue(body.password ?? '');
+    if (pw) details.push({ field: 'password', issue: pw });
+    if (details.length) return invalid(details);
+
+    const db = getDb();
+    if (db.users.some((u) => u.me.email === email)) {
+      return apiError(409, 'CONFLICT', 'That email already has an account.', [
+        { field: 'email', issue: 'already has an account' },
+      ]);
+    }
+    const me: Me = {
+      id: crypto.randomUUID(),
+      email,
+      fullName: body.fullName.trim(),
+      defaultCurrency: body.defaultCurrency ?? 'USD',
+      language: body.language ?? 'en',
+      timezone: body.timezone ?? 'Asia/Phnom_Penh',
+      darkMode: false,
+      createdAt: new Date().toISOString(),
+    };
+    db.users.push({ me, password: body.password });
+    db.income[me.id] = { mode: 'fixed', payday: 1, defaults: [], updatedAt: me.createdAt };
+    startSession(me.id, userAgentOf(request));
+    return HttpResponse.json<Envelope<Me>>({ data: me }, { status: 201 });
+  }),
+
+  http.post(`${API}/auth/login`, async ({ request }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    const body = (await request.json()) as LoginBody;
+    const user = getDb().users.find(
+      (u) => u.me.email === body.email?.trim().toLowerCase() && u.password === body.password,
+    );
+    if (!user) return apiError(401, 'INVALID_CREDENTIALS', 'That email or password is not right.');
+    startSession(user.me.id, userAgentOf(request));
+    return HttpResponse.json<Envelope<Me>>({ data: user.me });
+  }),
+
+  http.post(`${API}/auth/logout`, ({ request }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    return withUser(() => {
+      const db = getDb();
+      db.sessions = db.sessions.filter((s) => s.id !== db.currentSessionId);
+      db.currentSessionId = null;
+      saveDb();
+      return new HttpResponse(null, { status: 204 });
+    });
+  }),
+
+  http.get(`${API}/auth/sessions`, () =>
+    withUser((user) => {
+      const list = getDb()
+        .sessions.filter((s) => s.userId === user.me.id)
+        .sort((a, b) => b.lastSeenAt.localeCompare(a.lastSeenAt))
+        .map(publicSession);
+      return HttpResponse.json<Paged<Session>>({
+        data: list,
+        meta: { page: 1, pageSize: list.length, total: list.length },
+      });
+    }),
+  ),
+
+  http.delete(`${API}/auth/sessions/:id`, ({ request, params }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    return withUser((user) => {
+      const db = getDb();
+      const target = db.sessions.find((s) => s.id === params.id && s.userId === user.me.id);
+      if (!target) return apiError(404, 'NOT_FOUND', 'No such session.');
+      db.sessions = db.sessions.filter((s) => s.id !== target.id);
+      if (db.currentSessionId === target.id) db.currentSessionId = null;
+      saveDb();
+      return new HttpResponse(null, { status: 204 });
+    });
+  }),
+
+  http.post(`${API}/auth/forgot-password`, async ({ request }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    const { email } = (await request.json()) as { email?: string };
+    const db = getDb();
+    const user = db.users.find((u) => u.me.email === email?.trim().toLowerCase());
+    if (user) {
+      // One live link per account (auth.md §5): replace any earlier token.
+      for (const [t, id] of Object.entries(db.resetTokens))
+        if (id === user.me.id) delete db.resetTokens[t];
+      const token = crypto.randomUUID();
+      db.resetTokens[token] = user.me.id;
+      saveDb();
+      console.info(`[mock API] reset link: /reset-password?token=${token}`);
+    }
+    return HttpResponse.json({
+      data: { message: 'If that address has an account, a reset link is on its way.' },
+    });
+  }),
+
+  http.post(`${API}/auth/reset-password`, async ({ request }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    const { token = '', password = '' } = (await request.json()) as {
+      token?: string;
+      password?: string;
+    };
+    const db = getDb();
+    const userId = db.resetTokens[token];
+    if (!userId) {
+      return apiError(
+        401,
+        'INVALID_CREDENTIALS',
+        'That reset link is not valid. Ask for a new one.',
+      );
+    }
+    const pw = passwordIssue(password);
+    if (pw) return invalid([{ field: 'password', issue: pw }]);
+    const user = db.users.find((u) => u.me.id === userId)!;
+    user.password = password;
+    delete db.resetTokens[token];
+    // Every session of the account goes, the one that asked included (auth.md §2).
+    db.sessions = db.sessions.filter((s) => s.userId !== userId);
+    if (!db.sessions.some((s) => s.id === db.currentSessionId)) db.currentSessionId = null;
+    saveDb();
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.get(`${API}/me`, () =>
+    withUser((user) => HttpResponse.json<Envelope<Me>>({ data: user.me })),
+  ),
 ];
+
+const incomeHandlers = [
+  http.get(`${API}/income-settings`, () =>
+    withUser((user) =>
+      HttpResponse.json<Envelope<IncomeSettings>>({ data: getDb().income[user.me.id]! }),
+    ),
+  ),
+
+  http.put(`${API}/income-settings`, async ({ request }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    const body = (await request.json()) as IncomeSettingsBody;
+    return withUser((user) => {
+      const details: Details = [];
+      if (!Number.isInteger(body.payday) || body.payday < 1 || body.payday > 28)
+        details.push({ field: 'payday', issue: 'must be a whole number from 1 to 28' });
+      body.defaults.forEach((d, i) => {
+        const ok = d.currency === 'USD' ? /^\d+(\.\d{1,2})?$/ : /^\d+$/;
+        if (!ok.test(d.amount))
+          details.push({
+            field: `defaults.${i}.amount`,
+            issue:
+              d.currency === 'KHR'
+                ? 'must be a whole number of riel'
+                : 'must be an amount like "12.50", with no symbols or separators',
+          });
+      });
+      if (details.length) return invalid(details);
+      const settings: IncomeSettings = {
+        mode: body.mode,
+        payday: body.payday,
+        defaults: body.defaults.map((d) => ({
+          currency: d.currency,
+          amount: parseAmountInput(d.amount, d.currency) ?? d.amount,
+        })),
+        updatedAt: new Date().toISOString(),
+      };
+      getDb().income[user.me.id] = settings;
+      saveDb();
+      return HttpResponse.json<Envelope<IncomeSettings>>({ data: settings });
+    });
+  }),
+];
+
+export const handlers = [...authHandlers, ...incomeHandlers];

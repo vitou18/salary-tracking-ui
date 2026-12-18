@@ -1,36 +1,62 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
+import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
+import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards';
+import { LoginPage } from '@/features/auth/LoginPage';
+import { RegisterPage } from '@/features/auth/RegisterPage';
+import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
+import { ProfilePage } from '@/features/settings/profile/ProfilePage';
+import { SettingsLayout } from '@/features/settings/SettingsLayout';
 import { AppLayout } from '@/layouts/AppLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { Placeholder } from '@/pages/Placeholder';
 
-/**
- * PLAN.md §6. Placeholders are replaced by each module's pages. Route guards (signed in or
- * not) arrive with the auth screens in M2.
- */
+/** PLAN.md §6. Placeholders are replaced by each module's pages. */
 export const routes: RouteObject[] = [
   {
-    element: <AuthLayout />,
+    // Signed-out only: someone with a session goes straight to the app.
+    element: <RedirectIfAuthed />,
     children: [
-      { path: 'login', element: <Placeholder title="login" module="M2" /> },
-      { path: 'register', element: <Placeholder title="register" module="M2" /> },
-      { path: 'forgot-password', element: <Placeholder title="forgotPassword" module="M2" /> },
-      { path: 'reset-password', element: <Placeholder title="resetPassword" module="M2" /> },
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: 'login', element: <LoginPage /> },
+          { path: 'register', element: <RegisterPage /> },
+        ],
+      },
     ],
   },
   {
-    element: <AppLayout />,
+    // Reachable either way: the reset link may be opened while signed in.
+    element: <AuthLayout />,
     children: [
-      { index: true, element: <Placeholder title="dashboard" module="M7" /> },
-      { path: 'reports', element: <Placeholder title="reports" module="M8" /> },
+      { path: 'forgot-password', element: <ForgotPasswordPage /> },
+      { path: 'reset-password', element: <ResetPasswordPage /> },
+    ],
+  },
+  {
+    element: <RequireAuth />,
+    children: [
       {
-        path: 'settings',
+        element: <AppLayout />,
         children: [
-          { index: true, element: <Placeholder title="settings" module="M10" /> },
-          { path: 'profile', element: <Placeholder title="settingsProfile" module="M10" /> },
-          { path: 'income', element: <Placeholder title="settingsIncome" module="M4" /> },
-          { path: 'categories', element: <Placeholder title="settingsCategories" module="M5" /> },
-          { path: 'alerts', element: <Placeholder title="settingsAlerts" module="M9" /> },
+          { index: true, element: <Placeholder title="dashboard" module="M7" /> },
+          { path: 'reports', element: <Placeholder title="reports" module="M8" /> },
+          {
+            path: 'settings',
+            element: <SettingsLayout />,
+            children: [
+              // The phone list page from the Settings design arrives with M10.
+              { index: true, element: <Navigate to="profile" replace /> },
+              { path: 'profile', element: <ProfilePage /> },
+              { path: 'income', element: <Placeholder title="settingsIncome" module="M4" /> },
+              {
+                path: 'categories',
+                element: <Placeholder title="settingsCategories" module="M5" />,
+              },
+              { path: 'alerts', element: <Placeholder title="settingsAlerts" module="M9" /> },
+            ],
+          },
         ],
       },
     ],

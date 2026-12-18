@@ -47,3 +47,56 @@ export interface Me {
   darkMode: boolean;
   createdAt: string;
 }
+
+/** Lists come with paging info (docs/api/auth.md §2, GET /auth/sessions). */
+export interface Paged<T> {
+  data: T[];
+  meta: { page: number; pageSize: number; total: number };
+}
+
+/** A money amount as the API writes it: USD "12.50", KHR "50000". Never a number. */
+export type Amount = string;
+
+export interface Money {
+  currency: Currency;
+  amount: Amount;
+}
+
+/* ---- Auth (docs/api/auth.md) ---- */
+
+export interface RegisterBody {
+  email: string;
+  password: string;
+  fullName: string;
+  defaultCurrency?: Currency;
+  language?: Language;
+  timezone?: string;
+}
+
+export interface LoginBody {
+  email: string;
+  password: string;
+}
+
+export interface Session {
+  id: string;
+  current: boolean;
+  /** Untrusted text from the client; render as text only. May be null. */
+  userAgent: string | null;
+  createdAt: string;
+  /** Accurate to the hour. */
+  lastSeenAt: string;
+  expiresAt: string;
+}
+
+/* ---- Income (docs/api/income.md) ---- */
+
+export interface IncomeSettings {
+  mode: 'fixed' | 'monthly';
+  /** 1–28 */
+  payday: number;
+  defaults: Money[];
+  updatedAt: string;
+}
+
+export type IncomeSettingsBody = Pick<IncomeSettings, 'mode' | 'payday' | 'defaults'>;

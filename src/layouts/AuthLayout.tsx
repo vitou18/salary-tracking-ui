@@ -1,15 +1,11 @@
 import { Outlet } from 'react-router-dom';
-import { BrandMark } from './BrandMark';
 
-/** Log in, Register, Forgot and Reset password: one centred column, no sidebar. */
+/** Log in, Register, Forgot and Reset password: one narrow column, no navigation. */
 export function AuthLayout() {
   return (
-    <div className="flex min-h-dvh flex-col items-center px-6 py-14 sm:justify-center">
-      <main className="flex w-full max-w-[400px] flex-col items-center">
-        <BrandMark />
-        <div className="mt-6 w-full">
-          <Outlet />
-        </div>
+    <div className="flex min-h-dvh justify-center px-6 py-10 sm:items-center">
+      <main className="w-full max-w-[400px]">
+        <Outlet />
       </main>
     </div>
   );

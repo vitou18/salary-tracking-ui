@@ -173,11 +173,11 @@ Needs no API, so it starts on day one.
 ### M2 — Auth screens _(after the auth docs pack)_
 
 - **2.1 UI:**
-  - [ ] Log in page
-  - [ ] Register page with quick setup (income, currency)
-  - [ ] Forgot and reset password pages
-  - [ ] Session via one HttpOnly cookie: `GET /me` on start, go to Log in on 401, protected routes, log out (API clears the cookie)
-  - [ ] Settings › Profile: list of signed-in devices with "sign out" per device (`/auth/sessions`)
+  - [x] Log in page
+  - [x] Register page with quick setup (income, currency)
+  - [x] Forgot and reset password pages
+  - [x] Session via one HttpOnly cookie: `GET /me` on start, go to Log in on 401, protected routes, log out (API clears the cookie)
+  - [x] Settings › Profile: list of signed-in devices with "sign out" per device (`/auth/sessions`)
 - **2.2 Test:** register → log in → log out; wrong password message; expired session goes back to log in
 
 ### M4 — Salary & income
@@ -291,8 +291,12 @@ Needs no API, so it starts on day one.
 - **One currency at a time.** The UI does not repeat cards, charts or tables for $ and ៛. It shows only the currency the user selected: their profile `defaultCurrency` to start with, changeable from the app. The API still returns one block per currency; the UI picks the selected block. Amounts are never added across currencies. If the selected currency has no block, the screen shows its empty state.
 - **Category colours come from the API.** A category's colour is one of the API's twelve hex values (docs/api/categories.md §3), chosen by the user, so it is drawn from the data, not from fixed theme names. The design legend's colours (Food teal, Transport amber …) were sample data; the API's defaults (Food red …) win.
 - **Tokens live in `src/styles/tokens.ts`.** Tailwind and the light/dark CSS variables are generated from it; a unit test keeps every text colour pair at 4.5:1 or more in both modes.
+- **Auth screens follow the API where the design differs.** Password hint says 12 characters (the API's rule), not 8. No "Continue with Google" (out of scope), no "Remember me" (every session lasts 30 days and slides; there is nothing to remember), no Terms checkbox (no Terms page exists and the API stores no consent; see open questions).
+- **Quick setup on Register** sends the chosen currency as `defaultCurrency` and, if an income was typed, saves it with `PUT /income-settings` (fixed, payday 1). If that second call fails the account is still created and signed in; the dashboard asks for income again.
+- **`/settings` opens Profile & app** until M10 builds the phone list page from the Settings design. Settings pages share the four tabs.
 - **No `openapi.json` yet.** The API docs pack is Markdown plus `.http` files. Until the API publishes `openapi.json`, request and response types are written once in `src/api/types.ts` straight from the docs pack, then replaced by generated types.
 
 **Still open**
 
 - [ ] Who translates and checks the Khmer text?
+- [ ] Terms of Use and Privacy Policy: the Register design asks the user to agree to them. Are there pages to link to, and should the API record consent?

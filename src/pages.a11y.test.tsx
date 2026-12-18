@@ -1,0 +1,31 @@
+import { screen } from '@testing-library/react';
+import axe from 'axe-core';
+import { describe, expect, it } from 'vitest';
+import { DEMO_RESET_TOKEN } from '@/mocks/db';
+import { renderApp } from '@/test/renderApp';
+
+/**
+ * Whole pages through axe, page-level rules included (landmarks, one h1). Colour contrast is
+ * not measurable in jsdom; src/styles/tokens.test.ts covers it.
+ */
+const PAGES: [path: string, heading: string, signedIn: boolean][] = [
+  ['/login', 'Welcome back', false],
+  ['/register', 'Create your account', false],
+  ['/forgot-password', 'Forgot password', false],
+  [`/reset-password?token=${DEMO_RESET_TOKEN}`, 'Choose a new password', false],
+  ['/settings/profile', 'Settings', true],
+];
+
+describe('pages: axe', () => {
+  it.each(PAGES)('%s', async (path, heading, signedIn) => {
+    renderApp(path, { signedIn });
+    await screen.findByRole('heading', { level: 1, name: heading });
+    if (signedIn) await screen.findByText('This device');
+    const result = await axe.run(document.body, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(
+      result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`),
+    ).toEqual([]);
+  });
+});

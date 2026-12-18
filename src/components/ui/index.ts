@@ -22,3 +22,4 @@ export { Loading, Skeleton, SkeletonText } from './Skeleton';
 export { StatCard, type StatCardProps } from './StatCard';
 export { Table, TBody, Td, Th, THead, Tr } from './Table';
 export { Tabs, type TabItem } from './Tabs';
+export { PasswordInput } from './PasswordInput';

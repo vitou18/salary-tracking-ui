@@ -10,7 +10,8 @@
     "reports": "Reports",
     "report": "Report",
     "settings": "Settings",
-    "addSpending": "Add spending"
+    "addSpending": "Add spending",
+    "bottom": "Bottom navigation"
   },
   "pages": {
     "login": "Log in",
@@ -72,5 +73,92 @@
     "generic": "Please try again. If it keeps happening, send us the reference below.",
     "retry": "Try again",
     "reference": "Reference: {{id}}"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "confirmPassword": "Confirm password",
+    "newPassword": "New password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "passwordHint": "At least 12 characters",
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in to see your salary and spending.",
+      "submit": "Log in",
+      "forgot": "Forgot password?",
+      "noAccount": "Don't have an account?",
+      "register": "Register",
+      "expired": "Your session has ended. Log in again to carry on.",
+      "resetDone": "Password changed. Log in with your new password."
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Each account keeps its own salary, spending and categories. Only you can see your data.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "login": "Log in",
+      "quickSetup": "Quick setup",
+      "quickSetupNote": "(you can change it later)",
+      "income": "Monthly income",
+      "incomeHint": "Leave empty to set it later",
+      "currency": "Currency",
+      "emailTaken": "That email already has an account.",
+      "emailTakenAction": "Log in instead"
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter the email you signed up with and we'll send a link to choose a new password.",
+      "submit": "Send reset link",
+      "back": "Back to log in",
+      "sent": "Request sent"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "You will be signed out on every device, then you can log in with the new password.",
+      "submit": "Save new password",
+      "invalid": "This reset link has expired or has already been used.",
+      "newLink": "Ask for a new link",
+      "missingToken": "This link is not complete",
+      "missingTokenBody": "Open the link from the email again, or ask for a new one."
+    },
+    "errors": {
+      "emailRequired": "Enter your email",
+      "emailInvalid": "Enter a valid email",
+      "passwordRequired": "Enter your password",
+      "passwordShort": "Use at least 12 characters",
+      "passwordLong": "Use at most 256 characters",
+      "passwordBlank": "A password cannot be only spaces",
+      "mismatch": "The passwords do not match",
+      "nameRequired": "Enter your name",
+      "amountInvalidUSD": "Enter an amount like 350 or 350.50",
+      "amountInvalidKHR": "Enter whole riel, like 1500000",
+      "rateLimited": "Too many attempts. Wait a minute and try again.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "currency": {
+    "USD": "USD $",
+    "KHR": "KHR ៛"
+  },
+  "settings": {
+    "sections": "Settings sections",
+    "loggingOut": "Logging out…",
+    "logout": "Log out",
+    "account": "Account"
+  },
+  "devices": {
+    "title": "Signed-in devices",
+    "subtitle": "Where your account is signed in now. Sign out any device you do not recognise.",
+    "thisDevice": "This device",
+    "signOut": "Sign out",
+    "signOutThis": "Log out here",
+    "unknown": "Unknown device",
+    "on": "{{browser}} on {{os}}",
+    "lastActive": "Active {{when}}",
+    "activeNow": "Active in the last hour",
+    "signedIn": "Signed in {{date}}",
+    "empty": "No other devices"
   }
 }

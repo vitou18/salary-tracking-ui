@@ -27,7 +27,10 @@ pnpm dev                     # http://localhost:5173
 ```
 
 With `VITE_USE_MOCKS=true` the browser answers `/api` calls itself (MSW, `src/mocks/`), from
-sample data in the API docs pack. To use a real API instead, run it with `wrangler dev` on port
+sample data in the API docs pack. The mock keeps its data in this browser between reloads. Log in with
+`sok@example.com` / `correct horse battery staple`, or register a new account. The reset link
+from Forgot password is printed in the browser console; `/reset-password?token=demo-reset-token`
+also works. To start over, run `localStorage.removeItem('st-mock-db')` in the console. To use a real API instead, run it with `wrangler dev` on port
 8787, set `VITE_USE_MOCKS=false`, and the dev server proxies `/api` to `API_PROXY_TARGET`.
 
 ## Scripts

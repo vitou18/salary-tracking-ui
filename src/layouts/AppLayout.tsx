@@ -57,7 +57,7 @@ export function AppLayout() {
       </div>
 
       <nav
-        aria-label={t('nav.main')}
+        aria-label={t('nav.bottom')}
         className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {NAV_ITEMS.slice(0, 2).map((item) => (

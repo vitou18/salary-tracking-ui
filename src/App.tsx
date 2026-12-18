@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { setSessionExpiredHandler } from '@/api/client';
 import { createQueryClient } from '@/lib/queryClient';
+import { handleSessionExpired } from '@/lib/sessionExpiry';
 import { createRouter } from '@/router';
 
 export function App({ queryClient: given }: { queryClient?: QueryClient } = {}) {
@@ -11,11 +12,13 @@ export function App({ queryClient: given }: { queryClient?: QueryClient } = {}) 
 
   useEffect(() => {
     // One cookie, no refresh step: a dead session clears every cached answer and goes to Log in.
-    setSessionExpiredHandler(() => {
-      queryClient.clear();
-      if (router.state.location.pathname !== '/login')
-        void router.navigate('/login', { replace: true });
-    });
+    setSessionExpiredHandler(() =>
+      handleSessionExpired(
+        queryClient,
+        router.state.location,
+        (to) => void router.navigate(to, { replace: true }),
+      ),
+    );
   }, [queryClient, router]);
 
   return (
