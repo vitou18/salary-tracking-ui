@@ -17,3 +17,16 @@ export function parseAmountInput(input: string, currency: Currency): Amount | nu
   const trimmed = whole.replace(/^0+(?=\d)/, '');
   return currency === 'USD' ? `${trimmed}.${(frac ?? '').padEnd(2, '0')}` : trimmed;
 }
+
+/**
+ * "1200.50" → "$1,200.50", "2000000" → "៛2,000,000". String work only: amounts are never
+ * turned into floats (PLAN.md §9). A leading "-" is kept: "-14.50" → "-$14.50".
+ */
+export function formatMoney(amount: Amount, currency: Currency): string {
+  const negative = amount.startsWith('-');
+  const [whole = '0', frac] = amount.replace(/^-/, '').split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const digits =
+    currency === 'USD' ? `${grouped}.${(frac ?? '').padEnd(2, '0').slice(0, 2)}` : grouped;
+  return `${negative ? '-' : ''}${CURRENCY_SIGN[currency]}${digits}`;
+}

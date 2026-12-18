@@ -14,13 +14,16 @@ const PAGES: [path: string, heading: string, signedIn: boolean][] = [
   ['/forgot-password', 'Forgot password', false],
   [`/reset-password?token=${DEMO_RESET_TOKEN}`, 'Choose a new password', false],
   ['/settings/profile', 'Settings', true],
+  ['/settings/income', 'Settings', true],
 ];
 
 describe('pages: axe', () => {
   it.each(PAGES)('%s', async (path, heading, signedIn) => {
     renderApp(path, { signedIn });
     await screen.findByRole('heading', { level: 1, name: heading });
-    if (signedIn) await screen.findByText('This device');
+    if (path === '/settings/profile') await screen.findByText('This device');
+    if (path === '/settings/income')
+      await screen.findByRole('textbox', { name: 'Default monthly income' });
     const result = await axe.run(document.body, {
       rules: { 'color-contrast': { enabled: false } },
     });

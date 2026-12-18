@@ -4,6 +4,7 @@ import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { RegisterPage } from '@/features/auth/RegisterPage';
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
+import { IncomePage } from '@/features/settings/income/IncomePage';
 import { ProfilePage } from '@/features/settings/profile/ProfilePage';
 import { SettingsLayout } from '@/features/settings/SettingsLayout';
 import { AppLayout } from '@/layouts/AppLayout';
@@ -49,7 +50,7 @@ export const routes: RouteObject[] = [
               // The phone list page from the Settings design arrives with M10.
               { index: true, element: <Navigate to="profile" replace /> },
               { path: 'profile', element: <ProfilePage /> },
-              { path: 'income', element: <Placeholder title="settingsIncome" module="M4" /> },
+              { path: 'income', element: <IncomePage /> },
               {
                 path: 'categories',
                 element: <Placeholder title="settingsCategories" module="M5" />,

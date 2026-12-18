@@ -50,3 +50,23 @@ export function formatMonth(
     timeZone: 'UTC',
   }).format(Date.UTC(year, m - 1, 1));
 }
+
+/** This month where the user is (their profile timezone), not where the server or browser is. */
+export function currentMonth(timeZone: string, now = new Date()): MonthKey {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(now);
+  const year = parts.find((p) => p.type === 'year')?.value ?? '1970';
+  const month = parts.find((p) => p.type === 'month')?.value ?? '01';
+  return `${year}-${month}` as MonthKey;
+}
+
+/** Payday labels: "1st", "22nd" in English, "ថ្ងៃទី 1" in Khmer. */
+export function ordinalDay(day: number, language: string): string {
+  if (language === 'km') return `ថ្ងៃទី ${day}`;
+  const rule = new Intl.PluralRules('en', { type: 'ordinal' }).select(day);
+  const suffix = { one: 'st', two: 'nd', few: 'rd' }[rule as 'one' | 'two' | 'few'] ?? 'th';
+  return `${day}${suffix}`;
+}

@@ -10,6 +10,8 @@ export interface InputProps
   /** Something inside the right edge, such as the show-password IconButton. */
   suffix?: ReactNode;
   inputClassName?: string;
+  /** lg: the big amount field (Default monthly income, Add spending). */
+  inputSize?: 'md' | 'lg';
 }
 
 /** Text input with label, hint and error (the sheet's Name, Amount, Email (error), Search). */
@@ -23,6 +25,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     inputClassName,
     prefix,
     suffix,
+    inputSize = 'md',
     id: idProp,
     type = 'text',
     ...rest
@@ -36,7 +39,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {prefix && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-4 text-[16px] font-semibold text-ink"
+            className={cn(
+              'pointer-events-none absolute left-4 font-semibold',
+              inputSize === 'lg' ? 'left-5 text-[28px] text-muted' : 'text-[16px] text-ink',
+            )}
           >
             {prefix}
           </span>
@@ -50,8 +56,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           aria-describedby={describedBy({ hint, error }, ids, rest['aria-describedby'])}
           className={cn(
             controlClasses(!!error),
-            'h-12',
-            prefix && 'pl-9 font-semibold',
+            inputSize === 'lg' ? 'num h-16 text-[28px] font-bold' : 'h-12',
+            prefix && (inputSize === 'lg' ? 'pl-12' : 'pl-9 font-semibold'),
             suffix && 'pr-12',
             inputClassName,
           )}

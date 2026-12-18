@@ -100,3 +100,19 @@ export interface IncomeSettings {
 }
 
 export type IncomeSettingsBody = Pick<IncomeSettings, 'mode' | 'payday' | 'defaults'>;
+
+export interface MonthAmount extends Money {
+  note?: string | null;
+}
+
+/** GET /monthly-incomes: only months with an override appear. */
+export interface MonthlyIncome {
+  month: string;
+  amounts: MonthAmount[];
+}
+
+/** GET /income/{month}: the rule applied by the API (override, else default). */
+export interface IncomeForMonth {
+  month: string;
+  amounts: (Money & { source: 'override' | 'default' })[];
+}

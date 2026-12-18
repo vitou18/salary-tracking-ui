@@ -1,4 +1,5 @@
-import type { IncomeSettings, Me, Session } from '@/api/types';
+import type { IncomeSettings, Me, MonthlyIncome, Session } from '@/api/types';
+import { addMonths, currentMonth, type MonthKey } from '@/lib/month';
 import { meFixture } from './fixtures';
 
 /**
@@ -22,12 +23,18 @@ export interface MockDb {
   /** The session "cookie" of this browser. */
   currentSessionId: string | null;
   income: Record<string, IncomeSettings>;
+  /** user id → months with an override */
+  monthly: Record<string, MonthlyIncome[]>;
   /** reset token → user id */
   resetTokens: Record<string, string>;
 }
 
 export const DEMO_PASSWORD = 'correct horse battery staple';
 export const DEMO_RESET_TOKEN = 'demo-reset-token';
+/** The demo's one custom month: next month, so it always shows in "Income by month". */
+export function seedOverrideMonth(): MonthKey {
+  return addMonths(currentMonth(meFixture.timezone), 1);
+}
 
 const STORAGE_KEY = 'st-mock-db';
 const DAY = 86_400_000;
@@ -58,6 +65,14 @@ function seed(): MockDb {
         updatedAt: iso(now - 9 * DAY),
       },
     },
+    monthly: {
+      [meFixture.id]: [
+        {
+          month: seedOverrideMonth(),
+          amounts: [{ currency: 'USD', amount: '420.00', note: 'includes bonus' }],
+        },
+      ],
+    },
     resetTokens: { [DEMO_RESET_TOKEN]: meFixture.id },
   };
 }
@@ -74,7 +89,8 @@ function load(): MockDb {
   const raw = storage()?.getItem(STORAGE_KEY);
   if (raw) {
     try {
-      return JSON.parse(raw) as MockDb;
+      // Fill in parts added after this browser saved its copy.
+      return { ...seed(), ...(JSON.parse(raw) as Partial<MockDb>) };
     } catch {
       /* fall through to a fresh seed */
     }

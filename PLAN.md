@@ -182,7 +182,7 @@ Needs no API, so it starts on day one.
 
 ### M4 — Salary & income
 
-- **4.1 UI:** Settings › Salary & income: mode switch, default amount in USD and/or KHR, payday; income-by-month list (add, edit, delete)
+- **4.1 UI:** Settings › Salary & income: mode switch, default amount in USD and/or KHR, payday; income-by-month list (add, edit, delete) ✅ _(`src/features/settings/income/`; component tests in `income.test.tsx` already cover 4.2's three cases against the mock API; 4.2 adds the Playwright run)_
 - **4.2 Test:** saving the default; overriding a month; deleting the override
 
 ### M5 — Categories
@@ -294,6 +294,9 @@ Needs no API, so it starts on day one.
 - **Auth screens follow the API where the design differs.** Password hint says 12 characters (the API's rule), not 8. No "Continue with Google" (out of scope), no "Remember me" (every session lasts 30 days and slides; there is nothing to remember), no Terms checkbox (no Terms page exists and the API stores no consent; see open questions).
 - **Quick setup on Register** sends the chosen currency as `defaultCurrency` and, if an income was typed, saves it with `PUT /income-settings` (fixed, payday 1). If that second call fails the account is still created and signed in; the dashboard asks for income again.
 - **`/settings` opens Profile & app** until M10 builds the phone list page from the Settings design. Settings pages share the four tabs.
+- **Salary & income shows the selected currency only.** One amount field for the default and one per month, in the selected currency. Every save reads the setting first and sends the other currency's values back unchanged, because PUT replaces the whole resource. An empty default amount removes only this currency's default. "Use default again" removes only this currency's override for the month (DELETE is used only when no other currency's override is left).
+- **Payday label reads "The day your salary arrives",** not the design's "New month starts on this day": the API's `payday` is the day the salary arrives, and reports stay on calendar months.
+- **"Income by month" lists this month** (its figure from `GET /income/{month}`, so the UI never decides override-vs-default itself) **and every custom month in this year and next.**
 - **No `openapi.json` yet.** The API docs pack is Markdown plus `.http` files. Until the API publishes `openapi.json`, request and response types are written once in `src/api/types.ts` straight from the docs pack, then replaced by generated types.
 
 **Still open**

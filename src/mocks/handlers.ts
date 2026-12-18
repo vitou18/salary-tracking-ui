@@ -3,7 +3,10 @@ import type {
   ApiErrorBody,
   Envelope,
   IncomeSettings,
+  IncomeForMonth,
   IncomeSettingsBody,
+  MonthAmount,
+  MonthlyIncome,
   LoginBody,
   Me,
   Paged,
@@ -255,4 +258,111 @@ const incomeHandlers = [
   }),
 ];
 
-export const handlers = [...authHandlers, ...incomeHandlers];
+const MONTH_RE = /^(20\d\d|2100)-(0[1-9]|1[0-2])$/;
+const monthsOf = (userId: string) => (getDb().monthly[userId] ??= []);
+
+function amountIssue(a: MonthAmount): string | null {
+  if (a.currency === 'KHR' && !/^\d+$/.test(a.amount)) return 'must be a whole number of riel';
+  if (a.currency === 'USD' && !/^\d+(\.\d{1,2})?$/.test(a.amount))
+    return 'must be an amount like "12.50", with no symbols or separators';
+  return null;
+}
+
+const monthlyHandlers = [
+  http.get(`${API}/monthly-incomes`, ({ request }) =>
+    withUser((user) => {
+      const year =
+        new URL(request.url).searchParams.get('year') ?? String(new Date().getFullYear());
+      const list = monthsOf(user.me.id)
+        .filter((m) => m.month.startsWith(`${year}-`))
+        .sort((a, b) => a.month.localeCompare(b.month));
+      return HttpResponse.json<Paged<MonthlyIncome>>({
+        data: list,
+        meta: { page: 1, pageSize: list.length, total: list.length },
+      });
+    }),
+  ),
+
+  http.get(`${API}/monthly-incomes/:month`, ({ params }) =>
+    withUser((user) => {
+      const found = monthsOf(user.me.id).find((m) => m.month === params.month);
+      return found
+        ? HttpResponse.json<Envelope<MonthlyIncome>>({ data: found })
+        : apiError(404, 'NOT_FOUND', 'That month has no override.');
+    }),
+  ),
+
+  http.put(`${API}/monthly-incomes/:month`, async ({ request, params }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    const month = String(params.month);
+    const body = (await request.json()) as { amounts?: MonthAmount[] };
+    return withUser((user) => {
+      if (!MONTH_RE.test(month))
+        return invalid([
+          { field: 'month', issue: 'must be a month like 2026-12, between 2000 and 2100' },
+        ]);
+      const amounts = body.amounts ?? [];
+      if (!amounts.length)
+        return invalid([
+          {
+            field: 'amounts',
+            issue: 'give at least one amount, or DELETE the month to fall back to the default',
+          },
+        ]);
+      const details = amounts.flatMap((a, i) => {
+        const issue = amountIssue(a);
+        return issue ? [{ field: `amounts.${i}.amount`, issue }] : [];
+      });
+      if (details.length) return invalid(details);
+      const entry: MonthlyIncome = {
+        month,
+        amounts: amounts.map((a) => ({
+          currency: a.currency,
+          amount: parseAmountInput(a.amount, a.currency) ?? a.amount,
+          note: a.note ?? null,
+        })),
+      };
+      const db = getDb();
+      db.monthly[user.me.id] = [...monthsOf(user.me.id).filter((m) => m.month !== month), entry];
+      saveDb();
+      return HttpResponse.json<Envelope<MonthlyIncome>>({ data: entry });
+    });
+  }),
+
+  http.delete(`${API}/monthly-incomes/:month`, ({ request, params }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    return withUser((user) => {
+      const list = monthsOf(user.me.id);
+      if (!list.some((m) => m.month === params.month))
+        return apiError(404, 'NOT_FOUND', 'That month has no override.');
+      getDb().monthly[user.me.id] = list.filter((m) => m.month !== params.month);
+      saveDb();
+      return new HttpResponse(null, { status: 204 });
+    });
+  }),
+
+  // The rule, applied: per currency, the month's override if any, else the default.
+  http.get(`${API}/income/:month`, ({ params }) =>
+    withUser((user) => {
+      const month = String(params.month);
+      const overrides = monthsOf(user.me.id).find((m) => m.month === month)?.amounts ?? [];
+      const defaults = getDb().income[user.me.id]?.defaults ?? [];
+      const currencies = [...new Set([...defaults, ...overrides].map((a) => a.currency))];
+      const amounts = currencies.map((currency) => {
+        const o = overrides.find((a) => a.currency === currency);
+        return o
+          ? { currency, amount: o.amount, source: 'override' as const }
+          : {
+              currency,
+              amount: defaults.find((a) => a.currency === currency)!.amount,
+              source: 'default' as const,
+            };
+      });
+      return HttpResponse.json<Envelope<IncomeForMonth>>({ data: { month, amounts } });
+    }),
+  ),
+];
+
+export const handlers = [...authHandlers, ...incomeHandlers, ...monthlyHandlers];

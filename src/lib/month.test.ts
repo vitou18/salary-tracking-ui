@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { addMonths, compareMonths, formatMonth, isMonthKey, type MonthKey } from './month';
+import {
+  addMonths,
+  compareMonths,
+  currentMonth,
+  formatMonth,
+  isMonthKey,
+  ordinalDay,
+  type MonthKey,
+} from './month';
 
 describe('month helpers', () => {
   it('validates YYYY-MM', () => {
@@ -23,5 +31,29 @@ describe('month helpers', () => {
     expect(formatMonth('2026-12' as MonthKey, 'en')).toBe('December 2026');
     expect(formatMonth('2026-12' as MonthKey, 'en', 'short')).toBe('Dec 2026');
     expect(formatMonth('2026-12' as MonthKey, 'km')).toMatch(/ធ្នូ/);
+  });
+});
+
+describe('currentMonth and ordinalDay', () => {
+  it("uses the user's timezone at a month boundary", () => {
+    const utcLastDay = new Date('2026-12-31T20:00:00Z'); // already 1 January in Phnom Penh
+    expect(currentMonth('Asia/Phnom_Penh', utcLastDay)).toBe('2027-01');
+    expect(currentMonth('UTC', utcLastDay)).toBe('2026-12');
+  });
+
+  it('writes paydays as ordinals', () => {
+    expect([1, 2, 3, 4, 11, 12, 21, 22, 23, 28].map((d) => ordinalDay(d, 'en'))).toEqual([
+      '1st',
+      '2nd',
+      '3rd',
+      '4th',
+      '11th',
+      '12th',
+      '21st',
+      '22nd',
+      '23rd',
+      '28th',
+    ]);
+    expect(ordinalDay(5, 'km')).toBe('ថ្ងៃទី 5');
   });
 });
