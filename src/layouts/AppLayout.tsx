@@ -1,7 +1,7 @@
 import clsx from 'clsx';
-import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { buttonClasses, Icon, type IconName } from '@/components/ui';
 import { BrandMark } from './BrandMark';
 import { ADD_SPENDING_SEARCH, NAV_ITEMS } from './navItems';
 
@@ -22,7 +22,7 @@ export function AppLayout() {
           <span className="text-h2 text-ink">{t('app.name')}</span>
         </Link>
         <nav aria-label={t('nav.main')} className="flex flex-col gap-1">
-          {NAV_ITEMS.map(({ to, end, icon: Icon, labelKey }) => (
+          {NAV_ITEMS.map(({ to, end, icon, labelKey }) => (
             <NavLink
               key={to}
               to={to}
@@ -36,7 +36,7 @@ export function AppLayout() {
                 )
               }
             >
-              <Icon className="h-5 w-5" aria-hidden="true" />
+              <Icon name={icon} />
               {t(labelKey)}
             </NavLink>
           ))}
@@ -45,11 +45,8 @@ export function AppLayout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 hidden h-16 items-center justify-end border-b border-border bg-surface/90 px-8 backdrop-blur lg:flex">
-          <Link
-            to={addSpending}
-            className="inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 text-body font-semibold text-on-primary hover:bg-primary/90"
-          >
-            <Plus className="h-5 w-5" aria-hidden="true" />
+          <Link to={addSpending} className={buttonClasses()}>
+            <Icon name="plus" />
             {t('nav.addSpending')}
           </Link>
         </header>
@@ -72,7 +69,7 @@ export function AppLayout() {
             aria-label={t('nav.addSpending')}
             className="-mt-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-fab"
           >
-            <Plus className="h-7 w-7" aria-hidden="true" />
+            <Icon name="plus" size={28} />
           </Link>
         </div>
         {NAV_ITEMS.slice(2).map((item) => (
@@ -86,12 +83,12 @@ export function AppLayout() {
 function BottomNavLink({
   to,
   end,
-  icon: Icon,
+  icon,
   label,
 }: {
   to: string;
   end: boolean;
-  icon: (typeof NAV_ITEMS)[number]['icon'];
+  icon: IconName;
   label: string;
 }) {
   return (
@@ -105,7 +102,7 @@ function BottomNavLink({
         )
       }
     >
-      <Icon className="h-6 w-6" aria-hidden="true" />
+      <Icon name={icon} size={24} />
       {label}
     </NavLink>
   );

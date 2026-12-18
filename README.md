@@ -46,14 +46,15 @@ sample data in the API docs pack. To use a real API instead, run it with `wrangl
 
 ## Where things are
 
-| Folder                 | What                                                                 |
-| ---------------------- | -------------------------------------------------------------------- |
-| `src/api/`             | Axios client (cookie, CSRF header, 401 handling), error type, types  |
-| `src/layouts/`         | `AuthLayout`, `AppLayout` (sidebar + top bar; bottom bar on phones)  |
-| `src/features/<name>/` | One module's pages, components and TanStack Query hooks              |
-| `src/i18n/`            | `en.json`, `km.json`. Keys are typed; a test checks both files match |
-| `src/styles/`          | Design tokens as CSS variables, light and dark (`html.dark`)         |
-| `src/mocks/`           | MSW handlers and fixtures from the API docs pack                     |
+| Folder                 | What                                                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/api/`             | Axios client (cookie, CSRF header, 401 handling), error type, types                                               |
+| `src/components/ui/`   | Shared components (`import { Button } from '@/components/ui'`), each with stories; a test runs axe on every story |
+| `src/layouts/`         | `AuthLayout`, `AppLayout` (sidebar + top bar; bottom bar on phones)                                               |
+| `src/features/<name>/` | One module's pages, components and TanStack Query hooks                                                           |
+| `src/i18n/`            | `en.json`, `km.json`. Keys are typed; a test checks both files match                                              |
+| `src/styles/`          | Design tokens as CSS variables, light and dark (`html.dark`)                                                      |
+| `src/mocks/`           | MSW handlers and fixtures from the API docs pack                                                                  |
 
 ## CI and deploys
 

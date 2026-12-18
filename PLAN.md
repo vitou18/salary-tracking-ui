@@ -160,9 +160,9 @@ Needs no API, so it starts on day one.
 
 **Phase 3.2 — Base components**
 
-- [ ] Button (primary, secondary, tonal, text, danger, icon, disabled)
-- [ ] Input (with error state), Select, Textarea
-- [ ] Toggle, Checkbox, Segmented control, Chip, Badge, ProgressBar, Icon
+- [x] Button (primary, secondary, tonal, text, danger, icon, disabled)
+- [x] Input (with error state), Select, Textarea
+- [x] Toggle, Checkbox, Segmented control, Chip, Badge, ProgressBar, Icon
 
 **Phase 3.3 — Composite components**
 

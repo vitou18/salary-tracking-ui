@@ -1,9 +1,9 @@
-import { ChartNoAxesColumn, House, Settings, type LucideIcon } from 'lucide-react';
+import type { IconName } from '@/components/ui';
 
 export interface NavItem {
   to: string;
   end: boolean;
-  icon: LucideIcon;
+  icon: IconName;
   /** Label in the desktop sidebar. */
   labelKey: 'nav.dashboard' | 'nav.reports' | 'nav.settings';
   /** Shorter label in the phone bottom bar (design: Home · Report · Settings). */
@@ -11,18 +11,18 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { to: '/', end: true, icon: House, labelKey: 'nav.dashboard', shortKey: 'nav.home' },
+  { to: '/', end: true, icon: 'home', labelKey: 'nav.dashboard', shortKey: 'nav.home' },
   {
     to: '/reports',
     end: false,
-    icon: ChartNoAxesColumn,
+    icon: 'report',
     labelKey: 'nav.reports',
     shortKey: 'nav.report',
   },
   {
     to: '/settings',
     end: false,
-    icon: Settings,
+    icon: 'settings',
     labelKey: 'nav.settings',
     shortKey: 'nav.settings',
   },
