@@ -188,7 +188,7 @@ Needs no API, so it starts on day one.
 ### M5 — Categories
 
 - **5.1 UI:** Settings › Categories list with spent and budget status; add/edit form (name, colour, budget and its currency); delete with confirm ✅ _(`src/features/settings/categories/`; component tests in `categories.test.tsx`)_
-- **5.2 Test:** duplicate name shows the API error; archived category still shows in old reports
+- **5.2 Test:** duplicate name shows the API error; archived category still shows in old reports ✅ _(Playwright, `tests/e2e/categories.spec.ts`, desktop and phone: duplicate name in any case; archive keeps the name, restore brings it back with its spending. "Still shows in old reports" needs the Reports screen and is checked in 8.2)_
 
 ### M6 — Spending
 
@@ -213,7 +213,7 @@ Needs no API, so it starts on day one.
   - [ ] By-category table (clicking filters the list) and past 6 months
   - [ ] Spending list: search by name, category filters, grouped by day, pagination
   - [ ] Export button (downloads the CSV)
-- **8.2 Test:** search "coffee"; filter + totals agree; export downloads
+- **8.2 Test:** search "coffee"; filter + totals agree; export downloads; an archived category still names its spending in last month's report (moved from 5.2)
 
 ### M9 — Spending alerts
 
