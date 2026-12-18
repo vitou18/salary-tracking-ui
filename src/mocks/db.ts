@@ -1,4 +1,12 @@
-import type { IncomeSettings, Me, MonthlyIncome, Session } from '@/api/types';
+import type {
+  Category,
+  Currency,
+  Expense,
+  IncomeSettings,
+  Me,
+  MonthlyIncome,
+  Session,
+} from '@/api/types';
 import { addMonths, currentMonth, type MonthKey } from '@/lib/month';
 import { meFixture } from './fixtures';
 
@@ -25,8 +33,41 @@ export interface MockDb {
   income: Record<string, IncomeSettings>;
   /** user id → months with an override */
   monthly: Record<string, MonthlyIncome[]>;
+  /** user id → categories; counts are worked out from expenses and repeats when read */
+  categories: Record<string, StoredCategory[]>;
+  /** user id → expenses, newest last */
+  expenses: Record<string, StoredExpense[]>;
+  /** user id → monthly repeats (only what M5 needs until M6 builds them) */
+  recurring: Record<string, { id: string; categoryId: string }[]>;
   /** reset token → user id */
   resetTokens: Record<string, string>;
+}
+
+export type StoredCategory = Omit<Category, 'expenseCount' | 'recurringCount'>;
+export type StoredExpense = Omit<Expense, 'category'> & { categoryId: string };
+
+/** The six every account starts with (docs/api/categories.md §2, §7.1), no budgets. */
+const DEFAULT_CATEGORIES = [
+  ['Food', '#ef4444'],
+  ['Transport', '#f59e0b'],
+  ['Housing', '#3b82f6'],
+  ['Utilities', '#10b981'],
+  ['Health', '#8b5cf6'],
+  ['Other', '#64748b'],
+] as const;
+
+export function defaultCategories(at: string): StoredCategory[] {
+  return DEFAULT_CATEGORIES.map(([name, color], i) => ({
+    id: crypto.randomUUID(),
+    name,
+    color,
+    budget: null,
+    sortOrder: i + 1,
+    archived: false,
+    archivedAt: null,
+    createdAt: at,
+    updatedAt: at,
+  }));
 }
 
 export const DEMO_PASSWORD = 'correct horse battery staple';
@@ -73,7 +114,77 @@ function seed(): MockDb {
         },
       ],
     },
+    ...demoSpending(iso(now - 30 * DAY)),
+    recurring: { [meFixture.id]: [] },
     resetTokens: { [DEMO_RESET_TOKEN]: meFixture.id },
+  };
+}
+
+/**
+ * The demo's categories and this month's spending, as the Categories design shows them:
+ * Food under its $100 budget, Transport over its $40 one, a little riel spending, and an
+ * archived "Shopping" that still names last month's spending.
+ */
+function demoSpending(createdAt: string): Pick<MockDb, 'categories' | 'expenses'> {
+  const cats = defaultCategories(createdAt);
+  const [food, transport, , utilities, , other] = cats;
+  food!.budget = { currency: 'USD', amount: '100.00' };
+  transport!.budget = { currency: 'USD', amount: '40.00' };
+  const shopping: StoredCategory = {
+    ...cats[0]!,
+    id: crypto.randomUUID(),
+    name: 'Shopping',
+    color: '#ec4899',
+    budget: null,
+    sortOrder: 7,
+    archived: true,
+    archivedAt: createdAt,
+  };
+
+  const month = currentMonth(meFixture.timezone);
+  const firstDay = `${month}-01`;
+  const lastMonthDay = `${addMonths(month, -1)}-15`;
+  const item = (
+    categoryId: string,
+    name: string,
+    amount: string,
+    localDate = firstDay,
+    currency: Currency = 'USD',
+  ): StoredExpense => {
+    // Noon in Phnom Penh (UTC+7) is 05:00 UTC.
+    const spentAt = `${localDate}T05:00:00.000Z`;
+    return {
+      id: crypto.randomUUID(),
+      name,
+      currency,
+      amount,
+      spentAt,
+      localDate,
+      localTime: '12:00',
+      paymentMethod: 'cash',
+      note: null,
+      categoryId,
+      recurringId: null,
+      createdAt: spentAt,
+      updatedAt: spentAt,
+    };
+  };
+
+  return {
+    categories: { [meFixture.id]: [...cats, shopping] },
+    expenses: {
+      [meFixture.id]: [
+        item(shopping.id, 'New shoes', '30.20', lastMonthDay),
+        item(food!.id, 'Coffee and a croissant', '4.75'),
+        item(food!.id, 'Lunch with team', '14.50'),
+        item(food!.id, 'Groceries', '66.95'),
+        item(food!.id, 'Num pang', '20000', firstDay, 'KHR'),
+        item(transport!.id, 'Tuk-tuk to office', '12.00'),
+        item(transport!.id, 'Fuel', '30.00'),
+        item(utilities!.id, 'Phone bill', '35.00'),
+        item(other!.id, 'Haircut', '19.00'),
+      ],
+    },
   };
 }
 

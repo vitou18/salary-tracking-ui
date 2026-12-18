@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Checkbox } from './Checkbox';
 import { Chip } from './Chip';
+import { ColorSwatches } from './ColorSwatches';
 import { Segmented } from './Segmented';
 import { Toggle } from './Toggle';
 
@@ -86,5 +87,24 @@ describe('Chip', () => {
       'aria-pressed',
       'false',
     );
+  });
+});
+
+describe('ColorSwatches', () => {
+  function Controlled() {
+    const [color, setColor] = useState('#ef4444');
+    return <ColorSwatches label="Colour" value={color} onChange={setColor} />;
+  }
+
+  it('is a group of twelve radios named by colour; arrow keys move the choice', async () => {
+    render(<Controlled />);
+    const group = screen.getByRole('group', { name: 'Colour' });
+    expect(group.querySelectorAll('input[type=radio]')).toHaveLength(12);
+    expect(screen.getByRole('radio', { name: 'Red' })).toBeChecked();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Teal' }));
+    expect(screen.getByRole('radio', { name: 'Teal' })).toBeChecked();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(screen.getByRole('radio', { name: 'Cyan' })).toBeChecked();
   });
 });

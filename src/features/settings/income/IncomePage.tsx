@@ -112,6 +112,7 @@ function IncomeForm({ settings }: { settings: IncomeSettings }) {
     onSuccess: (saved) => {
       queryClient.setQueryData(queryKeys.incomeSettings, saved);
       void queryClient.invalidateQueries({ queryKey: queryKeys.income });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.allDashboards });
       form.reset(toValues(saved));
     },
     onError: (error) => {

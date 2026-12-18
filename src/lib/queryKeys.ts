@@ -7,4 +7,10 @@ export const queryKeys = {
   incomeForMonth: (month: string) => ['income', 'month', month] as const,
   /** Everything income: invalidate after any income write. */
   income: ['income'] as const,
+  categories: (includeArchived: boolean) => ['categories', { includeArchived }] as const,
+  /** Every category list: invalidate after any category write. */
+  allCategories: ['categories'] as const,
+  dashboard: (month: string | null) => ['dashboard', month] as const,
+  /** Every dashboard figure: invalidate after any spending, income or category write. */
+  allDashboards: ['dashboard'] as const,
 };

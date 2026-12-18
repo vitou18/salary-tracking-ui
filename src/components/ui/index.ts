@@ -3,6 +3,7 @@ export { Button, IconButton, type ButtonProps } from './Button';
 export { buttonClasses, type ButtonSize, type ButtonVariant } from './buttonClasses';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Chip, type ChipProps } from './Chip';
+export { ColorSwatches, type ColorSwatchesProps } from './ColorSwatches';
 export { Icon, type IconProps } from './Icon';
 export { ICONS, type IconName } from './icons';
 export { Input, type InputProps } from './Input';

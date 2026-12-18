@@ -187,7 +187,7 @@ Needs no API, so it starts on day one.
 
 ### M5 — Categories
 
-- **5.1 UI:** Settings › Categories list with spent and budget status; add/edit form (name, colour, budget and its currency); delete with confirm
+- **5.1 UI:** Settings › Categories list with spent and budget status; add/edit form (name, colour, budget and its currency); delete with confirm ✅ _(`src/features/settings/categories/`; component tests in `categories.test.tsx`)_
 - **5.2 Test:** duplicate name shows the API error; archived category still shows in old reports
 
 ### M6 — Spending
@@ -298,6 +298,9 @@ Needs no API, so it starts on day one.
 - **Salary & income shows the selected currency only.** One amount field for the default and one per month, in the selected currency. Every save reads the setting first and sends the other currency's values back unchanged, because PUT replaces the whole resource. An empty default amount removes only this currency's default. "Use default again" removes only this currency's override for the month (DELETE is used only when no other currency's override is left).
 - **Payday label reads "The day your salary arrives",** not the design's "New month starts on this day": the API's `payday` is the day the salary arrives, and reports stay on calendar months.
 - **"Income by month" lists this month** (its figure from `GET /income/{month}`, so the UI never decides override-vs-default itself) **and every custom month in this year and next.**
+- **Categories show this month's spending from `GET /dashboard`** (`byCategory` of the selected currency): the category list itself has no totals, and the dashboard is the one call whose figures agree with each other. The mock answers `/dashboard` now; alerts in it stay empty until M9.
+- **A category's budget is entered in the selected currency.** A budget set in the other currency is named in the row ("$35.00 · budget in KHR"), never compared with this currency's spending, and stays as it is unless the user types a new amount (which replaces it: the API holds one budget per category).
+- **Delete says beforehand what will happen:** "This cannot be undone." with a Delete button for an unused category; "used by N items … will be archived" with an Archive button otherwise. Archived categories sit behind "Show archived (N)" with a Restore button each, and a new category whose name an archived one holds offers "Restore <name>" instead of an error (categories.md §4).
 - **No `openapi.json` yet.** The API docs pack is Markdown plus `.http` files. Until the API publishes `openapi.json`, request and response types are written once in `src/api/types.ts` straight from the docs pack, then replaced by generated types.
 
 **Still open**

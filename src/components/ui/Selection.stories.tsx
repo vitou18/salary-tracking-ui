@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { CATEGORY_COLORS } from '@/styles/tokens';
 import { Checkbox } from './Checkbox';
 import { Chip } from './Chip';
+import { ColorSwatches } from './ColorSwatches';
 import { Segmented } from './Segmented';
 import { Toggle } from './Toggle';
 
@@ -105,6 +106,18 @@ export const CategoryChips: StoryObj = {
     </div>
   ),
 };
+
+function Swatches() {
+  const [color, setColor] = useState<string>(CATEGORY_COLORS[9].hex);
+  return (
+    <div className="max-w-sm">
+      <ColorSwatches label="Color" value={color} onChange={setColor} />
+    </div>
+  );
+}
+
+/** The category colour picker (Settings › Categories design). */
+export const CategoryColors: StoryObj = { render: () => <Swatches /> };
 
 export const Disabled: StoryObj = {
   render: () => (

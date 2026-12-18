@@ -15,6 +15,7 @@ const PAGES: [path: string, heading: string, signedIn: boolean][] = [
   [`/reset-password?token=${DEMO_RESET_TOKEN}`, 'Choose a new password', false],
   ['/settings/profile', 'Settings', true],
   ['/settings/income', 'Settings', true],
+  ['/settings/categories', 'Settings', true],
 ];
 
 describe('pages: axe', () => {
@@ -22,6 +23,7 @@ describe('pages: axe', () => {
     renderApp(path, { signedIn });
     await screen.findByRole('heading', { level: 1, name: heading });
     if (path === '/settings/profile') await screen.findByText('This device');
+    if (path === '/settings/categories') await screen.findByRole('button', { name: 'Edit Food' });
     if (path === '/settings/income')
       await screen.findByRole('textbox', { name: 'Default monthly income' });
     const result = await axe.run(document.body, {

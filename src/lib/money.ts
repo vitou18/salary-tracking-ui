@@ -30,3 +30,25 @@ export function formatMoney(amount: Amount, currency: Currency): string {
     currency === 'USD' ? `${grouped}.${(frac ?? '').padEnd(2, '0').slice(0, 2)}` : grouped;
   return `${negative ? '-' : ''}${CURRENCY_SIGN[currency]}${digits}`;
 }
+
+/**
+ * Whole minor units (cents, or riel) for sums and comparisons: "12.50" → 1250, "2000" riel →
+ * 2000. Integers, so no float rounding; safe far past any real salary.
+ */
+export function toMinor(amount: Amount, currency: Currency): number {
+  const negative = amount.startsWith('-');
+  const [whole = '0', frac = ''] = amount.replace(/^-/, '').split('.');
+  const n =
+    currency === 'USD'
+      ? Number(whole) * 100 + Number(frac.padEnd(2, '0').slice(0, 2))
+      : Number(whole);
+  return negative ? -n : n;
+}
+
+/** The reverse of toMinor: 1250 → "12.50", -5 → "-0.05"; riel stays whole. */
+export function fromMinor(minor: number, currency: Currency): Amount {
+  const sign = minor < 0 ? '-' : '';
+  const abs = Math.abs(Math.trunc(minor));
+  if (currency === 'KHR') return `${sign}${abs}`;
+  return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
+}

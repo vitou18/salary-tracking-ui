@@ -5,6 +5,7 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { RegisterPage } from '@/features/auth/RegisterPage';
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
 import { IncomePage } from '@/features/settings/income/IncomePage';
+import { CategoriesPage } from '@/features/settings/categories/CategoriesPage';
 import { ProfilePage } from '@/features/settings/profile/ProfilePage';
 import { SettingsLayout } from '@/features/settings/SettingsLayout';
 import { AppLayout } from '@/layouts/AppLayout';
@@ -51,10 +52,7 @@ export const routes: RouteObject[] = [
               { index: true, element: <Navigate to="profile" replace /> },
               { path: 'profile', element: <ProfilePage /> },
               { path: 'income', element: <IncomePage /> },
-              {
-                path: 'categories',
-                element: <Placeholder title="settingsCategories" module="M5" />,
-              },
+              { path: 'categories', element: <CategoriesPage /> },
               { path: 'alerts', element: <Placeholder title="settingsAlerts" module="M9" /> },
             ],
           },

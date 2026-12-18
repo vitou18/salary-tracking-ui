@@ -116,3 +116,101 @@ export interface IncomeForMonth {
   month: string;
   amounts: (Money & { source: 'override' | 'default' })[];
 }
+
+/** docs/api/categories.md §2. */
+export interface Category {
+  id: string;
+  name: string;
+  /** One of the twelve palette colours (§3), lower case. */
+  color: string;
+  /** Monthly, in its own currency; null = no budget (§5). */
+  budget: Money | null;
+  sortOrder: number;
+  archived: boolean;
+  archivedAt: string | null;
+  expenseCount: number;
+  recurringCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CategoryBody {
+  name: string;
+  color: string;
+  budget?: Money | null;
+  sortOrder?: number;
+}
+
+/** A field left out is unchanged; `budget: null` clears it; `archived: false` restores. */
+export type CategoryPatch = Partial<Pick<Category, 'name' | 'color' | 'sortOrder'>> & {
+  budget?: Money | null;
+  archived?: false;
+};
+
+/** DELETE answers which of the two happened (§1). */
+export type CategoryDeleteResult =
+  { outcome: 'deleted'; category: null } | { outcome: 'archived'; category: Category };
+
+/** docs/api/expenses.md §3: one expense, one currency. */
+export interface Expense {
+  id: string;
+  name: string;
+  currency: Currency;
+  amount: Amount;
+  spentAt: string;
+  localDate: string;
+  localTime: string;
+  paymentMethod: string;
+  note: string | null;
+  category: Pick<Category, 'id' | 'name' | 'color' | 'archived'>;
+  recurringId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** docs/api/dashboard.md §7: one category's spending in one currency block. */
+export interface CategorySpend {
+  categoryId: string;
+  name: string;
+  color: string;
+  amount: Amount;
+  count: number;
+  /** The budget in this block's currency, or null (a budget in the other currency reads null). */
+  budget: Amount | null;
+  overBudget: boolean;
+}
+
+export interface DashboardCurrency {
+  currency: Currency;
+  income: Amount | null;
+  spent: Amount;
+  remaining: Amount | null;
+  spentToday: Amount;
+  dailyLimit: Amount | null;
+  safePerDay: Amount | null;
+  expenseCount: number;
+  byCategory: CategorySpend[];
+}
+
+export interface DashboardAlert {
+  code: string;
+  currency: Currency;
+  limit: Amount;
+  actual: Amount;
+  categoryId: string | null;
+  categoryName: string | null;
+  thresholdPct: number | null;
+}
+
+/** GET /dashboard?month=: the whole home screen from one instant (§1). */
+export interface Dashboard {
+  month: string;
+  today: string;
+  isCurrentMonth: boolean;
+  daysInMonth: number;
+  daysRemaining: number;
+  currencies: DashboardCurrency[];
+  todayItems: Expense[];
+  recent: Expense[];
+  alerts: DashboardAlert[];
+}

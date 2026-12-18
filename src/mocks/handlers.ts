@@ -1,6 +1,8 @@
-import { http, HttpResponse, type DefaultBodyType, type StrictRequest } from 'msw';
+import { http, HttpResponse } from 'msw';
+import { categoryHandlers } from './categories';
+import { dashboardHandlers } from './dashboard';
+import { API, apiError, csrfFailed, invalid, userAgentOf, withUser, type Details } from './respond';
 import type {
-  ApiErrorBody,
   Envelope,
   IncomeSettings,
   IncomeForMonth,
@@ -14,51 +16,13 @@ import type {
   Session,
 } from '@/api/types';
 import { parseAmountInput } from '@/lib/money';
-import { currentUser, getDb, saveDb, startSession, type MockUser } from './db';
+import { defaultCategories, getDb, saveDb, startSession } from './db';
 
 /**
  * Mock API, written from the docs pack in docs/api/ (status codes, bodies and messages as the
- * docs give them). Each module adds its handlers when its slice is built. `*` matches any
- * origin, so the same handlers serve the browser and Vitest.
+ * docs give them). Each module adds its handlers when its slice is built.
  */
-export const API = '*/api/v1';
-
-type Details = { field: string; issue: string }[];
-
-export const apiError = (
-  status: number,
-  code: string,
-  message: string,
-  details?: Details,
-): Response =>
-  HttpResponse.json<ApiErrorBody>(
-    { error: { code, message, ...(details ? { details } : {}) } },
-    { status, headers: { 'X-Request-Id': `mock-${crypto.randomUUID().slice(0, 8)}` } },
-  );
-
-export const sessionExpired = () =>
-  apiError(401, 'SESSION_EXPIRED', 'Your session has ended. Log in again.');
-
-const invalid = (details: Details) =>
-  apiError(422, 'VALIDATION_ERROR', 'One or more values are not valid.', details);
-
-/** The API's CSRF check (docs/api/auth.md §1). Catches a missing header in the UI's client. */
-function csrfFailed(request: StrictRequest<DefaultBodyType>) {
-  return request.headers.get('x-requested-with') !== 'salary-tracking'
-    ? apiError(403, 'CSRF_FAILED', 'The X-Requested-With header is missing.')
-    : null;
-}
-
-/** The service worker cannot see User-Agent; the page can. */
-const userAgentOf = (request: StrictRequest<DefaultBodyType>) =>
-  request.headers.get('user-agent') ??
-  (typeof navigator !== 'undefined' ? navigator.userAgent : null);
-
-/** Run `handler` with the signed-in user, or answer 401 like the API. */
-function withUser<R>(fn: (user: MockUser) => R) {
-  const user = currentUser();
-  return user ? fn(user) : sessionExpired();
-}
+export { API, apiError, sessionExpired } from './respond';
 
 const passwordIssue = (password: string): string | null =>
   password.length < 12
@@ -107,6 +71,10 @@ const authHandlers = [
     };
     db.users.push({ me, password: body.password });
     db.income[me.id] = { mode: 'fixed', payday: 1, defaults: [], updatedAt: me.createdAt };
+    // Six default categories, in the same transaction as the account (categories.md §7.1).
+    db.categories[me.id] = defaultCategories(me.createdAt);
+    db.expenses[me.id] = [];
+    db.recurring[me.id] = [];
     startSession(me.id, userAgentOf(request));
     return HttpResponse.json<Envelope<Me>>({ data: me }, { status: 201 });
   }),
@@ -365,4 +333,10 @@ const monthlyHandlers = [
   ),
 ];
 
-export const handlers = [...authHandlers, ...incomeHandlers, ...monthlyHandlers];
+export const handlers = [
+  ...authHandlers,
+  ...incomeHandlers,
+  ...monthlyHandlers,
+  ...categoryHandlers,
+  ...dashboardHandlers,
+];
