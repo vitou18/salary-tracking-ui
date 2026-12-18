@@ -146,9 +146,9 @@ A **phase** has one clear result. A **slice** is one task of about half a day to
 
 **Phase 0.3 — CI/CD**
 
-- [ ] Pipeline on every merge request: lint, type check, unit tests
-- [ ] Cloudflare Pages project: preview per branch, `main` to production
-- [ ] `_redirects` SPA fallback
+- [x] Pipeline on every merge request: lint, type check, unit tests
+- [x] Cloudflare Pages project: preview per branch, `main` to production _(GitHub Actions + `wrangler pages deploy`; the owner creates the project and adds the two secrets, see README)_
+- [x] `_redirects` SPA fallback
 
 ### M3 — Component library (from the Components & icons page)
 
@@ -271,12 +271,13 @@ Needs no API, so it starts on day one.
 
 ## 10. Risks and open questions
 
-| Risk                               | Effect         | Plan                                                   |
-| ---------------------------------- | -------------- | ------------------------------------------------------ |
-| API docs late                      | UI waits       | Start M3 on day one; use MSW mocks from `openapi.json` |
-| Khmer text breaks layouts          | Cut-off labels | Check every screen in Khmer before a module is done    |
-| Charts slow on big months          | Laggy reports  | API returns daily totals, not raw items, for charts    |
-| Design and API disagree on a field | Rework         | Raise it in the docs review before building            |
+| Risk                                           | Effect                 | Plan                                                                                                       |
+| ---------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| API docs late                                  | UI waits               | Start M3 on day one; use MSW mocks from `openapi.json`                                                     |
+| Khmer text breaks layouts                      | Cut-off labels         | Check every screen in Khmer before a module is done                                                        |
+| Charts slow on big months                      | Laggy reports          | API returns daily totals, not raw items, for charts                                                        |
+| Design and API disagree on a field             | Rework                 | Raise it in the docs review before building                                                                |
+| Previews on `*.pages.dev` have no `/api` route | Preview cannot sign in | `functions/api` forwards `/api/*` to the staging API; staging `APP_ORIGIN` must accept the preview origins |
 
 **Decisions (2026-12-14)**
 

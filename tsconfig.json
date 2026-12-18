@@ -22,5 +22,6 @@
     },
     "types": ["vite/client", "vitest/globals", "node"]
   },
-  "include": ["src", "*.config.ts", "scripts"]
+  "include": ["src", "*.config.ts", "scripts"],
+  "exclude": ["functions", "tests/functions"]
 }

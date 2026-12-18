@@ -11,6 +11,7 @@ export default tseslint.config(
       'dist',
       'coverage',
       'storybook-static',
+      '.wrangler',
       'src/api/schema.d.ts',
       'public/mockServiceWorker.js',
     ],
@@ -39,6 +40,10 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    files: ['functions/**/*.ts', 'tests/functions/**/*.ts'],
+    languageOptions: { globals: globals.serviceworker },
   },
   {
     files: ['*.config.{js,ts}', 'scripts/**/*.mjs'],

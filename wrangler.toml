@@ -1,0 +1,14 @@
+# Cloudflare Pages project for the web app. Deployed by .github/workflows/ci.yml with
+# `wrangler pages deploy`. This file is the source of truth for the project's settings.
+name = "salary-tracking-ui"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# Where functions/api forwards /api/* on *.pages.dev hosts. On the custom domain the API Worker
+# route answers /api/* before Pages does, so this is only used on pages.dev.
+# TODO(owner): replace both origins with the real API hosts.
+[vars]
+API_ORIGIN = "https://api.example.com"
+
+[env.preview.vars]
+API_ORIGIN = "https://staging-api.example.com"

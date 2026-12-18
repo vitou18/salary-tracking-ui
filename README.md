@@ -22,7 +22,7 @@ You need:
 git clone <repo-url> salary-tracking-ui
 cd salary-tracking-ui
 pnpm install                 # also installs the Git pre-commit hook
-cp .env.example .env.local   # mocks on: no API needed
+cp .env.example .env         # mocks on: no API needed (.env.local overrides .env)
 pnpm dev                     # http://localhost:5173
 ```
 
@@ -40,6 +40,7 @@ sample data in the API docs pack. To use a real API instead, run it with `wrangl
 | `pnpm lint` / `pnpm lint:fix`       | ESLint over the whole repo                                          |
 | `pnpm typecheck`                    | `tsc --noEmit`                                                      |
 | `pnpm format` / `pnpm format:check` | Prettier write / check                                              |
+| `pnpm pages:dev`                    | Serve `dist/` with the Pages Function, like Cloudflare does         |
 | `pnpm gen:api`                      | `src/api/schema.d.ts` from `OPENAPI_URL`, once the API publishes it |
 
 ## Where things are
@@ -52,6 +53,38 @@ sample data in the API docs pack. To use a real API instead, run it with `wrangl
 | `src/i18n/`            | `en.json`, `km.json`. Keys are typed; a test checks both files match |
 | `src/styles/`          | Design tokens as CSS variables, light and dark (`html.dark`)         |
 | `src/mocks/`           | MSW handlers and fixtures from the API docs pack                     |
+
+## CI and deploys
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `develop` and `main`:
+format check, lint, type check, tests, build. When those pass, the build goes to Cloudflare
+Pages with `wrangler pages deploy`:
+
+| Branch    | Goes to                                                  | `/api` answered by                  |
+| --------- | -------------------------------------------------------- | ----------------------------------- |
+| `main`    | Production (custom domain)                               | API Worker route on the same domain |
+| any other | Preview, `https://<branch>.salary-tracking-ui.pages.dev` | `functions/api` → staging API       |
+
+On `*.pages.dev` nothing routes `/api` to the Worker, so the Pages Function in `functions/api/`
+forwards it to `API_ORIGIN` (set in `wrangler.toml`). The app and the API stay on one origin
+and the session cookie works the same as in production. `public/_redirects` sends every other
+path to `index.html` so reloading `/reports` works.
+
+**One-time setup (owner):**
+
+1. Create the Pages project: `pnpm exec wrangler pages project create salary-tracking-ui
+--production-branch main`.
+2. In the GitHub repo, add secrets `CLOUDFLARE_API_TOKEN` (template "Cloudflare Pages: Edit") and
+   `CLOUDFLARE_ACCOUNT_ID`.
+3. Put the real API hosts in `wrangler.toml` (`API_ORIGIN`, production and preview).
+4. Add the custom domain to the Pages project, and the API Worker route `<domain>/api/*`.
+5. The staging API must accept the preview origins (`https://*.salary-tracking-ui.pages.dev`)
+   in `APP_ORIGIN`, or every change answers `403 CSRF_FAILED`.
+6. Protect `main` and `develop`: pull request with one review, and the **CI / Lint, types,
+   tests, build** check must pass.
+
+Wrangler 4 needs Node 22.19 or later. CI already uses it; locally you only need it for
+`pages:dev` or a manual deploy.
 
 ## Before each commit
 

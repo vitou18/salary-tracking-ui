@@ -6,3 +6,4 @@ docs/api
 docs/design
 src/api/schema.d.ts
 public/mockServiceWorker.js
+.wrangler

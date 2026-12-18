@@ -1,0 +1,4 @@
+# SPA fallback: every path that is not a file serves the app, and React Router takes over.
+# /api/* never reaches this file: the API Worker route (production) or functions/api (previews)
+# answers it first.
+/*    /index.html   200
