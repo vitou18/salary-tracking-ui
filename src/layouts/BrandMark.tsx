@@ -8,7 +8,7 @@ export function BrandMark({ size = 'lg' }: { size?: 'sm' | 'lg' }) {
       aria-hidden="true"
       className={clsx(
         'inline-flex items-center justify-center bg-primary text-on-primary',
-        size === 'lg' ? 'h-16 w-16 rounded-[18px]' : 'h-9 w-9 rounded-[10px]',
+        size === 'lg' ? 'h-16 w-16 rounded-tile' : 'h-9 w-9 rounded-control',
       )}
     >
       <Wallet className={size === 'lg' ? 'h-8 w-8' : 'h-5 w-5'} strokeWidth={2} />

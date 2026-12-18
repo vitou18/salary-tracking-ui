@@ -1,54 +1,63 @@
 import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
+import {
+  colors,
+  fontFamily,
+  fontSize,
+  hexToRgbChannels,
+  radius,
+  shadow,
+  spacing,
+  type ColorToken,
+} from './src/styles/tokens';
 
-const token = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+/** CSS variables for one mode: `--c-primary: 15 118 110`. */
+const cssVars = (mode: keyof typeof colors) =>
+  Object.fromEntries(
+    Object.entries(colors[mode]).map(([name, hex]) => [`--c-${name}`, hexToRgbChannels(hex)]),
+  );
+
+const color = (name: ColorToken) => `rgb(var(--c-${name}) / <alpha-value>)`;
 
 export default {
-  content: ['./index.html', './src/**/*.{ts,tsx}'],
+  content: ['./index.html', './src/**/*.{ts,tsx,mdx}', './.storybook/**/*.{ts,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        primary: { DEFAULT: token('primary'), tint: token('primary-tint') },
-        'on-primary': token('on-primary'),
+        primary: { DEFAULT: color('primary'), tint: color('primary-tint') },
+        'on-primary': color('on-primary'),
         warning: {
-          DEFAULT: token('warning'),
-          tint: token('warning-tint'),
-          border: token('warning-border'),
+          DEFAULT: color('warning'),
+          tint: color('warning-tint'),
+          border: color('warning-border'),
         },
-        danger: { DEFAULT: token('danger'), tint: token('danger-tint') },
-        ink: token('ink'),
-        muted: token('muted'),
-        border: token('border'),
-        page: token('page'),
-        surface: token('surface'),
-        subtle: token('subtle'),
-        cat: {
-          food: token('cat-food'),
-          transport: token('cat-transport'),
-          bills: token('cat-bills'),
-          shopping: token('cat-shopping'),
-          health: token('cat-health'),
-          other: token('cat-other'),
-        },
+        danger: { DEFAULT: color('danger'), tint: color('danger-tint') },
+        ink: color('ink'),
+        muted: color('muted'),
+        border: color('border'),
+        page: color('page'),
+        surface: color('surface'),
+        subtle: color('subtle'),
       },
-      fontFamily: {
-        // Inter for Latin and digits; Khmer glyphs fall through to Noto Sans Khmer.
-        sans: ['"Inter Variable"', '"Noto Sans Khmer"', 'system-ui', 'sans-serif'],
-      },
-      fontSize: {
-        display: ['34px', { lineHeight: '40px', fontWeight: '700' }],
-        h1: ['24px', { lineHeight: '32px', fontWeight: '700' }],
-        h2: ['16px', { lineHeight: '24px', fontWeight: '600' }],
-        body: ['14px', { lineHeight: '20px', fontWeight: '400' }],
-        label: ['12px', { lineHeight: '16px', fontWeight: '500' }],
-      },
-      borderRadius: {
-        control: '12px', // buttons, inputs
-        card: '20px',
-      },
-      height: { control: '44px' },
-      minHeight: { control: '44px' },
+      fontFamily: { sans: [...fontFamily.sans] },
+      fontSize: Object.fromEntries(
+        Object.entries(fontSize).map(([name, [size, lineHeight, fontWeight]]) => [
+          name,
+          [size, { lineHeight, fontWeight }],
+        ]),
+      ),
+      borderRadius: { ...radius },
+      spacing: { ...spacing },
+      boxShadow: { ...shadow },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addBase }) => {
+      addBase({
+        ':root': { ...cssVars('light'), colorScheme: 'light' },
+        'html.dark': { ...cssVars('dark'), colorScheme: 'dark' },
+      });
+    }),
+  ],
 } satisfies Config;

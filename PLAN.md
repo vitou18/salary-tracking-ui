@@ -156,7 +156,7 @@ Needs no API, so it starts on day one.
 
 **Phase 3.1 — Tokens**
 
-- [ ] Colours, category colours, type sizes, spacing, radius as Tailwind theme, light and dark
+- [x] Colours, category colours, type sizes, spacing, radius as Tailwind theme, light and dark
 
 **Phase 3.2 — Base components**
 
@@ -289,6 +289,8 @@ Needs no API, so it starts on day one.
 **Decisions (2026-12-18)**
 
 - **One currency at a time.** The UI does not repeat cards, charts or tables for $ and ៛. It shows only the currency the user selected: their profile `defaultCurrency` to start with, changeable from the app. The API still returns one block per currency; the UI picks the selected block. Amounts are never added across currencies. If the selected currency has no block, the screen shows its empty state.
+- **Category colours come from the API.** A category's colour is one of the API's twelve hex values (docs/api/categories.md §3), chosen by the user, so it is drawn from the data, not from fixed theme names. The design legend's colours (Food teal, Transport amber …) were sample data; the API's defaults (Food red …) win.
+- **Tokens live in `src/styles/tokens.ts`.** Tailwind and the light/dark CSS variables are generated from it; a unit test keeps every text colour pair at 4.5:1 or more in both modes.
 - **No `openapi.json` yet.** The API docs pack is Markdown plus `.http` files. Until the API publishes `openapi.json`, request and response types are written once in `src/api/types.ts` straight from the docs pack, then replaced by generated types.
 
 **Still open**

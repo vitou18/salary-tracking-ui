@@ -1,59 +1,12 @@
 /*
- * Design tokens from the "Components & icons" page. Colours are RGB triplets so Tailwind's
- * opacity modifiers work (bg-primary/10). Light is the default; `html.dark` swaps the set.
+ * Colour variables (light on :root, dark on html.dark) are generated from src/styles/tokens.ts
+ * by tailwind.config.ts. Change tokens there, not here.
  */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --c-primary: 15 118 110; /* #0F766E buttons, links */
-    --c-on-primary: 255 255 255;
-    --c-primary-tint: 240 253 250; /* #F0FDFA selected, safe */
-    --c-warning: 194 65 12; /* #C2410C over limit */
-    --c-warning-tint: 255 247 237; /* #FFF7ED alert banner */
-    --c-warning-border: 253 186 116; /* #FDBA74 */
-    --c-danger: 185 28 28; /* #B91C1C log out, errors */
-    --c-danger-tint: 254 242 242; /* #FEF2F2 */
-    --c-ink: 17 24 39; /* #111827 headings */
-    --c-muted: 107 114 128; /* #6B7280 labels */
-    --c-border: 229 231 235; /* #E5E7EB cards, inputs */
-    --c-page: 246 247 249; /* #F6F7F9 page */
-    --c-surface: 255 255 255; /* cards */
-    --c-subtle: 243 244 246; /* #F3F4F6 tracks, avatars, disabled */
-
-    --c-cat-food: 15 118 110;
-    --c-cat-transport: 245 158 11;
-    --c-cat-bills: 59 130 246;
-    --c-cat-shopping: 168 85 247;
-    --c-cat-health: 239 68 68;
-    --c-cat-other: 156 163 175;
-
-    color-scheme: light;
-  }
-
-  html.dark {
-    --c-primary: 45 212 191; /* teal-400: 4.5:1 or better on the dark surface */
-    --c-on-primary: 4 47 46;
-    --c-primary-tint: 19 46 46;
-    --c-warning: 251 146 60;
-    --c-warning-tint: 43 24 12;
-    --c-warning-border: 124 45 18;
-    --c-danger: 248 113 113;
-    --c-danger-tint: 50 18 18;
-    --c-ink: 243 244 246;
-    --c-muted: 156 163 175;
-    --c-border: 38 45 58;
-    --c-page: 11 15 23;
-    --c-surface: 20 25 35;
-    --c-subtle: 31 38 50;
-
-    --c-cat-food: 45 212 191;
-
-    color-scheme: dark;
-  }
-
   body {
     @apply bg-page font-sans text-body text-ink;
   }

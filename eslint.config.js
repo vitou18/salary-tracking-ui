@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+import storybook from 'eslint-plugin-storybook';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -48,6 +49,12 @@ export default tseslint.config(
   {
     files: ['*.config.{js,ts}', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
+  },
+  ...storybook.configs['flat/recommended'],
+  {
+    // Stories export many components by design.
+    files: ['**/*.stories.tsx', '.storybook/**/*.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
   prettier,
 );

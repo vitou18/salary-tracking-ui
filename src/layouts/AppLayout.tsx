@@ -70,7 +70,7 @@ export function AppLayout() {
           <Link
             to={addSpending}
             aria-label={t('nav.addSpending')}
-            className="-mt-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-lg shadow-primary/30"
+            className="-mt-5 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-fab"
           >
             <Plus className="h-7 w-7" aria-hidden="true" />
           </Link>

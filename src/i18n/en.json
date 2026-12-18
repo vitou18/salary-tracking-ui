@@ -33,5 +33,19 @@
     "title": "Page not found",
     "body": "The page you asked for does not exist or has moved.",
     "back": "Back to dashboard"
+  },
+  "colors": {
+    "red": "Red",
+    "amber": "Amber",
+    "blue": "Blue",
+    "emerald": "Emerald",
+    "violet": "Violet",
+    "slate": "Slate",
+    "pink": "Pink",
+    "orange": "Orange",
+    "lime": "Lime",
+    "teal": "Teal",
+    "cyan": "Cyan",
+    "indigo": "Indigo"
   }
 }
