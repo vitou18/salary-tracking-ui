@@ -183,7 +183,7 @@ Needs no API, so it starts on day one.
 ### M4 — Salary & income
 
 - **4.1 UI:** Settings › Salary & income: mode switch, default amount in USD and/or KHR, payday; income-by-month list (add, edit, delete) ✅ _(`src/features/settings/income/`; component tests in `income.test.tsx` already cover 4.2's three cases against the mock API; 4.2 adds the Playwright run)_
-- **4.2 Test:** saving the default; overriding a month; deleting the override
+- **4.2 Test:** saving the default; overriding a month; deleting the override ✅ _(Playwright, `tests/e2e/income.spec.ts`, desktop and phone, reloading after each step)_
 
 ### M5 — Categories
 
@@ -226,6 +226,7 @@ Needs no API, so it starts on day one.
 
 - **10.1 UI:**
   - [ ] Settings › Profile & app: name, email, default currency, language, dark mode, change password, log out
+  - [ ] **Settings redesign to match docs/design** (found 2026-12-18, owner: do it later): `/settings` becomes the list page from `Settings.png` (profile card with avatar and Edit; MONEY rows with icon, summary and ›; APP rows Currency, Language, Dark mode; ACCOUNT rows Change password and a red Log out). Sub-pages lose the tabs and get the round ‹ back button with the page name as title. Signed-in devices moves behind its own ACCOUNT row. Salary & income drops the extras ("this year and next" line, "This month" tag, row dividers). Desktop uses the same list and sub-pages.
   - [ ] The selected currency formatted everywhere ($ 12.50 or ៛ 50,000), never mixed or summed with the other
   - [ ] Full Khmer translation; Khmer font check on every screen
 - **10.2 Test:** switch language and currency, reload, settings kept
@@ -293,7 +294,7 @@ Needs no API, so it starts on day one.
 - **Tokens live in `src/styles/tokens.ts`.** Tailwind and the light/dark CSS variables are generated from it; a unit test keeps every text colour pair at 4.5:1 or more in both modes.
 - **Auth screens follow the API where the design differs.** Password hint says 12 characters (the API's rule), not 8. No "Continue with Google" (out of scope), no "Remember me" (every session lasts 30 days and slides; there is nothing to remember), no Terms checkbox (no Terms page exists and the API stores no consent; see open questions).
 - **Quick setup on Register** sends the chosen currency as `defaultCurrency` and, if an income was typed, saves it with `PUT /income-settings` (fixed, payday 1). If that second call fails the account is still created and signed in; the dashboard asks for income again.
-- **`/settings` opens Profile & app** until M10 builds the phone list page from the Settings design. Settings pages share the four tabs.
+- **`/settings` opens Profile & app** until M10 builds the phone list page from the Settings design. Settings pages share the four tabs for now; they do not match the design, and the redesign is listed under M10.
 - **Salary & income shows the selected currency only.** One amount field for the default and one per month, in the selected currency. Every save reads the setting first and sends the other currency's values back unchanged, because PUT replaces the whole resource. An empty default amount removes only this currency's default. "Use default again" removes only this currency's override for the month (DELETE is used only when no other currency's override is left).
 - **Payday label reads "The day your salary arrives",** not the design's "New month starts on this day": the API's `payday` is the day the salary arrives, and reports stay on calendar months.
 - **"Income by month" lists this month** (its figure from `GET /income/{month}`, so the UI never decides override-vs-default itself) **and every custom month in this year and next.**
