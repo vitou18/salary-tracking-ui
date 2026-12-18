@@ -6,9 +6,10 @@ compatibility_date = "2026-12-01"
 
 # Where functions/api forwards /api/* on *.pages.dev hosts. On the custom domain the API Worker
 # route answers /api/* before Pages does, so this is only used on pages.dev.
-# TODO(owner): replace both origins with the real API hosts.
 [vars]
-API_ORIGIN = "https://api.example.com"
+API_ORIGIN = "https://salary-tracking.api.vitou.site"
 
+# Branch previews. There is no separate staging API yet, so previews use the same API (and the
+# same accounts and data) as production. TODO(owner): point this at staging once it exists.
 [env.preview.vars]
-API_ORIGIN = "https://staging-api.example.com"
+API_ORIGIN = "https://salary-tracking.api.vitou.site"
