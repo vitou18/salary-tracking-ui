@@ -209,10 +209,10 @@ Needs no API, so it starts on day one.
 ### M8 — Reports
 
 - **8.1 UI:**
-  - [ ] Month switcher, summary and daily chart in the selected currency
-  - [ ] By-category table (clicking filters the list) and past 6 months
-  - [ ] Spending list: search by name, category filters, grouped by day, pagination
-  - [ ] Export button (downloads the CSV)
+  - [x] Month switcher, summary and daily chart in the selected currency
+  - [x] By-category table (clicking filters the list) and past 6 months
+  - [x] Spending list: search by name, category filters, grouped by day, pagination
+  - [x] Export button (downloads the CSV) _(`src/features/reports/`; component tests in `reports.test.tsx`; the mock answers `/reports/history` and `/reports/export`)_
 - **8.2 Test:** search "coffee"; filter + totals agree; export downloads; an archived category still names its spending in last month's report (moved from 5.2); an item saved from Add spending appears in the report (moved from 6.2)
 
 ### M9 — Spending alerts
@@ -309,6 +309,12 @@ Needs no API, so it starts on day one.
 - **Dashboard layout follows the design:** "Hi, <name> · <day>" over the app name as the page heading, the month picker as a pill (this month and the eleven before it, kept in `?month=`), alert banners, the green "Remaining" card, "Where your money goes", then "Today". Below "Today" sit the daily chart and "Recent spending" (the rest of the month's ten newest), which the design leaves out and 7.1 asks for. On desktop the cards sit in two columns. Every spending row opens the item in the edit pop-up.
 - **Alerts are written by the UI** from the API's codes and figures (dashboard.md §5), one banner each, in the selected currency only. Until M9 builds alert settings, the mock applies the API's default settings (both switches on, warn at 80 %).
 - **No income in the selected currency** shows "Spent this month" with no bar and a "Set income" link; **nothing at all** in that currency shows an empty state with "Set income" and "Add spending" (dashboard.md §4, §8).
+- **Reports layout follows the design:** month switcher (no future months), Income · Spent · Left, "Daily spending" with the average so far and how many of the days so far went over the limit, "By category" against last month, the spending list, then "Past months". On desktop the list and past months sit in the right column. Month, category, search and page live in the address (`?month=&category=&q=&page=`), so Back and bookmarks work.
+- **Report figures are the selected currency's block of `GET /reports/monthly`**; the list is `GET /expenses` with the same month and currency. The list's count is `meta.total`; its amount is the report's (the month's spent, or the chosen category's amount), never a page added up. A search has no total in the API, so it shows the count only. A day's heading total is the report's `byDay` when nothing is filtered, otherwise what the filter shows of that day.
+- **"vs <last month>"** shows the change in money, "+" in the warning colour when more was spent, in the primary colour when less, and "New" when last month was zero (`changePct: null`, reports.md §2). A category spent only last month stays in the table at $0.00.
+- **Category chips** are the active categories plus any archived one with spending in this month, so an archived category's spending can still be filtered.
+- **Past months** are the six before the month on screen, newest first. A month before the account was opened is left out unless something was spent in it: the default income applies to every month (reports.md §4), so it would read as "saved" everything. Choosing a month opens it.
+- **Export downloads exactly the rows on screen** (month, currency, category and search), with the server's filename from `Content-Disposition`. A refused export (over 10,000 rows) shows a banner. The design has no export button; it sits beside the page title.
 - **No `openapi.json` yet.** The API docs pack is Markdown plus `.http` files. Until the API publishes `openapi.json`, request and response types are written once in `src/api/types.ts` straight from the docs pack, then replaced by generated types.
 
 **Still open**

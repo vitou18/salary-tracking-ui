@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { isAxiosError } from 'axios';
 import { toApiError } from './errors';
 
 /**
@@ -33,7 +33,15 @@ export function setSessionExpiredHandler(handler: SessionExpiredHandler): void {
 
 api.interceptors.response.use(
   (response) => response,
-  (error: unknown) => {
+  async (error: unknown) => {
+    // A file request (responseType blob) gets its error body as a Blob: read the JSON in it.
+    if (isAxiosError(error) && error.response?.data instanceof Blob) {
+      try {
+        error.response.data = JSON.parse(await error.response.data.text()) as unknown;
+      } catch {
+        // Not JSON: the generic error below is all there is.
+      }
+    }
     const apiError = toApiError(error);
     // Only SESSION_EXPIRED ends the session. A 401 INVALID_CREDENTIALS (wrong password on Log in)
     // must stay on the form.

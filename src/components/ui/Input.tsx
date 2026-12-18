@@ -2,6 +2,8 @@ import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { FieldShell, type FieldProps } from './Field';
 import { controlClasses, describedBy, useFieldIds } from './fieldUtils';
+import { Icon } from './Icon';
+import type { IconName } from './icons';
 
 export interface InputProps
   extends FieldProps, Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix' | 'className'> {
@@ -10,6 +12,8 @@ export interface InputProps
   /** Something inside the right edge, such as the show-password IconButton. */
   suffix?: ReactNode;
   inputClassName?: string;
+  /** An icon inside the left edge, such as the search glass. */
+  icon?: IconName;
   /** lg: the big amount field (Default monthly income, Add spending). */
   inputSize?: 'md' | 'lg';
 }
@@ -25,6 +29,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     inputClassName,
     prefix,
     suffix,
+    icon,
     inputSize = 'md',
     id: idProp,
     type = 'text',
@@ -47,6 +52,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             {prefix}
           </span>
         )}
+        {icon && <Icon name={icon} className="pointer-events-none absolute left-4 text-muted" />}
         <input
           ref={ref}
           {...rest}
@@ -58,6 +64,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             controlClasses(!!error),
             inputSize === 'lg' ? 'num h-16 text-[28px] font-bold' : 'h-12',
             prefix && (inputSize === 'lg' ? 'pl-12' : 'pl-9 font-semibold'),
+            icon && 'pl-12',
             suffix && 'pr-12',
             inputClassName,
           )}

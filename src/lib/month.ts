@@ -70,3 +70,11 @@ export function ordinalDay(day: number, language: string): string {
   const suffix = { one: 'st', two: 'nd', few: 'rd' }[rule as 'one' | 'two' | 'few'] ?? 'th';
   return `${day}${suffix}`;
 }
+
+/** "Nov" / Khmer month name, no year: for "vs Nov" beside this month's figures. */
+export function formatMonthName(key: MonthKey, language: string): string {
+  const { year, month } = parseMonth(key);
+  return new Intl.DateTimeFormat(intlLocale(language), { month: 'short', timeZone: 'UTC' }).format(
+    Date.UTC(year, month - 1, 1),
+  );
+}

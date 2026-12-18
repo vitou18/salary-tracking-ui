@@ -12,6 +12,7 @@ import { AppLayout } from '@/layouts/AppLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
+import { ReportsPage } from '@/features/reports/ReportsPage';
 import { Placeholder } from '@/pages/Placeholder';
 
 /** PLAN.md §6. Placeholders are replaced by each module's pages. */
@@ -44,7 +45,7 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { index: true, element: <DashboardPage /> },
-          { path: 'reports', element: <Placeholder title="reports" module="M8" /> },
+          { path: 'reports', element: <ReportsPage /> },
           {
             path: 'settings',
             element: <SettingsLayout />,

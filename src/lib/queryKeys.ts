@@ -14,8 +14,10 @@ export const queryKeys = {
   /** Every dashboard figure: invalidate after any spending, income or category write. */
   allDashboards: ['dashboard'] as const,
   monthlyReport: (month: string | null) => ['reports', 'monthly', month] as const,
+  reportHistory: (endingWith: string) => ['reports', 'history', endingWith] as const,
   /** Every report: invalidate after any spending, income or category write. */
   allReports: ['reports'] as const,
+  expenseList: (filters: object, page: number) => ['expenses', 'list', filters, page] as const,
   expense: (id: string) => ['expenses', 'one', id] as const,
   /** Every spending list and item: invalidate after any spending write. */
   allExpenses: ['expenses'] as const,

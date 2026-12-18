@@ -72,3 +72,14 @@ export function formatDate(date: DateKey, language: string): string {
     timeZone: 'UTC',
   }).format(Date.UTC(y, m - 1, d));
 }
+
+/** "Sun, 14 Dec" for a day heading in a list. Same UTC trick as `formatDate`. */
+export function formatDayHeading(date: DateKey, language: string): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  return new Intl.DateTimeFormat(intlLocale(language), {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(Date.UTC(y, m - 1, d));
+}

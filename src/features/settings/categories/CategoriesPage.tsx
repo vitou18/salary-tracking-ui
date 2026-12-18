@@ -140,6 +140,7 @@ function CategoryLists({
       void queryClient.invalidateQueries({ queryKey: queryKeys.allCategories });
       void queryClient.invalidateQueries({ queryKey: queryKeys.allDashboards });
       void queryClient.invalidateQueries({ queryKey: queryKeys.allReports });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.allExpenses });
       onRestored(t('categories.restored', { name: c.name }));
     },
   });

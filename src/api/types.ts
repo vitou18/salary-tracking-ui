@@ -314,3 +314,26 @@ export interface MonthlyReport {
   daysInMonth: number;
   currencies: MonthlyReportCurrency[];
 }
+
+export interface HistoryMonth {
+  month: string;
+  income: Amount | null;
+  spent: Amount;
+  /** income − spent; null when there is no income. */
+  remaining: Amount | null;
+  expenseCount: number;
+}
+
+/** GET /reports/history: one entry per month in `months`, in that order (reports.md §4). */
+export interface ReportHistory {
+  months: string[];
+  currencies: { currency: Currency; months: HistoryMonth[] }[];
+}
+
+/** The filters GET /expenses and GET /reports/export share (reports.md §5). */
+export interface ExpenseFilters {
+  month?: string;
+  categoryId?: string;
+  currency?: Currency;
+  q?: string;
+}
