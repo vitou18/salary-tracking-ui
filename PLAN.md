@@ -204,7 +204,7 @@ Needs no API, so it starts on day one.
   - [x] Summary cards (income, spent, remaining, safe per day) in the selected currency, and month picker
   - [x] "Where your money goes" bars and daily chart with the limit line
   - [x] Overspend banner and recent spending table _(`src/features/dashboard/`; component tests in `dashboard.test.tsx`)_
-- **7.2 Test:** numbers match the demo month from the API; an item saved from Add spending appears there (moved from 6.2)
+- **7.2 Test:** numbers match the demo month from the API; an item saved from Add spending appears there (moved from 6.2) ✅ _(Playwright, `tests/e2e/dashboard.spec.ts`, desktop and phone: every figure on the card and each category row equals `GET /dashboard` for the month; a saved item shows in Today and moves the figures at once, and stays after a reload)_
 
 ### M8 — Reports
 
