@@ -1,0 +1,37 @@
+{
+  "app": {
+    "name": "Salary Tracking",
+    "tagline": "Know where your salary goes, every day."
+  },
+  "nav": {
+    "main": "Main navigation",
+    "dashboard": "Dashboard",
+    "home": "Home",
+    "reports": "Reports",
+    "report": "Report",
+    "settings": "Settings",
+    "addSpending": "Add spending"
+  },
+  "pages": {
+    "login": "Log in",
+    "register": "Create account",
+    "forgotPassword": "Forgot password",
+    "resetPassword": "Reset password",
+    "dashboard": "Dashboard",
+    "reports": "Monthly report",
+    "settings": "Settings",
+    "settingsProfile": "Profile & app",
+    "settingsIncome": "Salary & income",
+    "settingsCategories": "Categories",
+    "settingsAlerts": "Spending alerts"
+  },
+  "placeholder": {
+    "comingIn": "This screen is built in {{module}}."
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page not found",
+    "body": "The page you asked for does not exist or has moved.",
+    "back": "Back to dashboard"
+  }
+}

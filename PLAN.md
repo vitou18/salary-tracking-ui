@@ -110,18 +110,19 @@ Each feature folder holds its pages, its own components and its TanStack Query h
 
 ## 6. Pages and routes
 
-| Route                             | Screen                 | API it needs                    |
-| --------------------------------- | ---------------------- | ------------------------------- |
-| /login                            | Log in                 | Auth                            |
-| /register                         | Register + quick setup | Auth, Income                    |
-| /forgot-password, /reset-password | Password reset         | Auth                            |
-| /                                 | Dashboard              | Dashboard, Alerts               |
-| (pop-up on any page)              | Add / edit spending    | Expenses, Categories, Recurring |
-| /reports                          | Reports                | Reports, Expenses               |
-| /settings/profile                 | Profile & app          | Profile                         |
-| /settings/income                  | Salary & income        | Income                          |
-| /settings/categories              | Categories             | Categories                      |
-| /settings/alerts                  | Spending alerts        | Alerts                          |
+| Route                             | Screen                           | API it needs                        |
+| --------------------------------- | -------------------------------- | ----------------------------------- |
+| /login                            | Log in                           | Auth                                |
+| /register                         | Register + quick setup           | Auth, Income                        |
+| /forgot-password, /reset-password | Password reset                   | Auth                                |
+| /                                 | Dashboard                        | Dashboard, Alerts                   |
+| (pop-up on any page)              | Add / edit spending              | Expenses, Categories, Recurring     |
+| /reports                          | Reports                          | Reports, Expenses                   |
+| /settings                         | Settings list (design: Settings) | Profile, Income, Categories, Alerts |
+| /settings/profile                 | Profile & app                    | Profile                             |
+| /settings/income                  | Salary & income                  | Income                              |
+| /settings/categories              | Categories                       | Categories                          |
+| /settings/alerts                  | Spending alerts                  | Alerts                              |
 
 ## 7. Modules, phases and slices (UI side)
 
@@ -137,11 +138,11 @@ A **phase** has one clear result. A **slice** is one task of about half a day to
 
 **Phase 0.2 — App skeleton**
 
-- [ ] Vite + React + TypeScript, Tailwind with the design tokens
-- [ ] Router with AuthLayout and AppLayout (sidebar, top bar), 404 page
-- [ ] Axios client, TanStack Query provider, i18next with `en` and `km`
-- [ ] Dark mode on the `html` class
-- [ ] Type generation script from the API's `openapi.json`; MSW set up
+- [x] Vite + React + TypeScript, Tailwind with the design tokens
+- [x] Router with AuthLayout and AppLayout (sidebar, top bar), 404 page
+- [x] Axios client, TanStack Query provider, i18next with `en` and `km`
+- [x] Dark mode on the `html` class
+- [x] Type generation script from the API's `openapi.json`; MSW set up
 
 **Phase 0.3 — CI/CD**
 

@@ -1,0 +1,26 @@
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { RouterProvider } from 'react-router-dom';
+import { setSessionExpiredHandler } from '@/api/client';
+import { createQueryClient } from '@/lib/queryClient';
+import { createRouter } from '@/router';
+
+export function App({ queryClient: given }: { queryClient?: QueryClient } = {}) {
+  const [queryClient] = useState(() => given ?? createQueryClient());
+  const [router] = useState(createRouter);
+
+  useEffect(() => {
+    // One cookie, no refresh step: a dead session clears every cached answer and goes to Log in.
+    setSessionExpiredHandler(() => {
+      queryClient.clear();
+      if (router.state.location.pathname !== '/login')
+        void router.navigate('/login', { replace: true });
+    });
+  }, [queryClient, router]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} future={{ v7_startTransition: true }} />
+    </QueryClientProvider>
+  );
+}

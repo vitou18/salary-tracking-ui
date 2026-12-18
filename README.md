@@ -21,22 +21,37 @@ You need:
 ```sh
 git clone <repo-url> salary-tracking-ui
 cd salary-tracking-ui
-pnpm install        # also installs the Git pre-commit hook
-pnpm lint           # ESLint
-pnpm typecheck      # TypeScript, no output files
-pnpm format:check   # Prettier
+pnpm install                 # also installs the Git pre-commit hook
+cp .env.example .env.local   # mocks on: no API needed
+pnpm dev                     # http://localhost:5173
 ```
 
-> The dev server (`pnpm dev`), the mock API and the `.env.example` file arrive in Phase 0.2 (app
-> skeleton). This section is updated then.
+With `VITE_USE_MOCKS=true` the browser answers `/api` calls itself (MSW, `src/mocks/`), from
+sample data in the API docs pack. To use a real API instead, run it with `wrangler dev` on port
+8787, set `VITE_USE_MOCKS=false`, and the dev server proxies `/api` to `API_PROXY_TARGET`.
 
 ## Scripts
 
-| Script                              | What it does               |
-| ----------------------------------- | -------------------------- |
-| `pnpm lint` / `pnpm lint:fix`       | ESLint over the whole repo |
-| `pnpm typecheck`                    | `tsc --noEmit`             |
-| `pnpm format` / `pnpm format:check` | Prettier write / check     |
+| Script                              | What it does                                                        |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`                          | Dev server on port 5173                                             |
+| `pnpm build` / `pnpm preview`       | Type-check and build to `dist/` / serve the build                   |
+| `pnpm test` / `pnpm test:watch`     | Vitest + React Testing Library, API mocked with MSW                 |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint over the whole repo                                          |
+| `pnpm typecheck`                    | `tsc --noEmit`                                                      |
+| `pnpm format` / `pnpm format:check` | Prettier write / check                                              |
+| `pnpm gen:api`                      | `src/api/schema.d.ts` from `OPENAPI_URL`, once the API publishes it |
+
+## Where things are
+
+| Folder                 | What                                                                 |
+| ---------------------- | -------------------------------------------------------------------- |
+| `src/api/`             | Axios client (cookie, CSRF header, 401 handling), error type, types  |
+| `src/layouts/`         | `AuthLayout`, `AppLayout` (sidebar + top bar; bottom bar on phones)  |
+| `src/features/<name>/` | One module's pages, components and TanStack Query hooks              |
+| `src/i18n/`            | `en.json`, `km.json`. Keys are typed; a test checks both files match |
+| `src/styles/`          | Design tokens as CSS variables, light and dark (`html.dark`)         |
+| `src/mocks/`           | MSW handlers and fixtures from the API docs pack                     |
 
 ## Before each commit
 
