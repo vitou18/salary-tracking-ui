@@ -213,7 +213,7 @@ Needs no API, so it starts on day one.
   - [x] By-category table (clicking filters the list) and past 6 months
   - [x] Spending list: search by name, category filters, grouped by day, pagination
   - [x] Export button (downloads the CSV) _(`src/features/reports/`; component tests in `reports.test.tsx`; the mock answers `/reports/history` and `/reports/export`)_
-- **8.2 Test:** search "coffee"; filter + totals agree; export downloads; an archived category still names its spending in last month's report (moved from 5.2); an item saved from Add spending appears in the report (moved from 6.2)
+- **8.2 Test:** search "coffee"; filter + totals agree; export downloads; an archived category still names its spending in last month's report (moved from 5.2); an item saved from Add spending appears in the report (moved from 6.2) ✅ _(Playwright, `tests/e2e/reports.spec.ts`, desktop and phone: a "coffee" search lists only the coffee and survives a reload; every category filter's count, total and rows equal `GET /reports/monthly`; Export downloads `salary-tracking-<month>.csv` with the byte-order mark, the header and only the filtered rows, which add up to the category's total; archived Shopping still shows its $30.20 and "New shoes" in last month's report and can be filtered; an item saved from the report shows in the list, Spent and its category at once, and after a reload)_
 
 ### M9 — Spending alerts
 
