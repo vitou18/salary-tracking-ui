@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router-dom';
 import { setSessionExpiredHandler } from '@/api/client';
 import { createQueryClient } from '@/lib/queryClient';
 import { handleSessionExpired } from '@/lib/sessionExpiry';
+import { MockApiBadge } from '@/layouts/MockApiBadge';
 import { createRouter } from '@/router';
 
 export function App({ queryClient: given }: { queryClient?: QueryClient } = {}) {
@@ -24,6 +25,7 @@ export function App({ queryClient: given }: { queryClient?: QueryClient } = {}) 
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} future={{ v7_startTransition: true }} />
+      <MockApiBadge />
     </QueryClientProvider>
   );
 }
