@@ -47,5 +47,30 @@
     "teal": "Teal",
     "cyan": "Cyan",
     "indigo": "Indigo"
+  },
+  "common": {
+    "close": "Close",
+    "back": "Back",
+    "loading": "Loading…",
+    "showAll": "Show all"
+  },
+  "month": {
+    "previous": "Previous month",
+    "next": "Next month",
+    "label": "Month"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "network": "Can't reach the server. Check your connection and try again.",
+    "unavailable": "The service is busy right now. Try again shortly.",
+    "generic": "Please try again. If it keeps happening, send us the reference below.",
+    "retry": "Try again",
+    "reference": "Reference: {{id}}"
   }
 }

@@ -166,9 +166,9 @@ Needs no API, so it starts on day one.
 
 **Phase 3.3 — Composite components**
 
-- [ ] Card, StatCard, AlertBanner, Modal, Table, Tabs, Pagination, MonthSwitcher
-- [ ] Empty, loading (skeleton) and error states
-- [ ] Storybook story for each, with keyboard and contrast checks
+- [x] Card, StatCard, AlertBanner, Modal, Table, Tabs, Pagination, MonthSwitcher
+- [x] Empty, loading (skeleton) and error states
+- [x] Storybook story for each, with keyboard and contrast checks
 
 ### M2 — Auth screens _(after the auth docs pack)_
 
