@@ -23,7 +23,8 @@
     "pages:dev": "wrangler pages dev dist",
     "pages:deploy": "wrangler pages deploy dist",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test:e2e": "playwright test"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
@@ -37,6 +38,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261214.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@storybook/addon-a11y": "^8.6.19",
     "@storybook/addon-essentials": "^8.6.14",
     "@storybook/addon-themes": "^8.6.19",

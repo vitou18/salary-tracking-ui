@@ -7,3 +7,5 @@ docs/design
 src/api/schema.d.ts
 public/mockServiceWorker.js
 .wrangler
+playwright-report
+test-results

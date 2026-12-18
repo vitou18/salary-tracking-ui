@@ -15,6 +15,8 @@ export default tseslint.config(
       '.wrangler',
       'src/api/schema.d.ts',
       'public/mockServiceWorker.js',
+      'playwright-report',
+      'test-results',
     ],
   },
   js.configs.recommended,
@@ -47,7 +49,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.serviceworker },
   },
   {
-    files: ['*.config.{js,ts}', 'scripts/**/*.mjs'],
+    files: ['*.config.{js,ts}', 'scripts/**/*.mjs', 'tests/e2e/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   ...storybook.configs['flat/recommended'],

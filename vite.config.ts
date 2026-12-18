@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => {
       globals: true,
       setupFiles: ['./src/test/setup.ts'],
       css: false,
+      // Playwright owns tests/e2e.
+      exclude: ['**/node_modules/**', 'tests/e2e/**'],
     },
   };
 });

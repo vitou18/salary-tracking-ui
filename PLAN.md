@@ -178,7 +178,7 @@ Needs no API, so it starts on day one.
   - [x] Forgot and reset password pages
   - [x] Session via one HttpOnly cookie: `GET /me` on start, go to Log in on 401, protected routes, log out (API clears the cookie)
   - [x] Settings › Profile: list of signed-in devices with "sign out" per device (`/auth/sessions`)
-- **2.2 Test:** register → log in → log out; wrong password message; expired session goes back to log in
+- **2.2 Test:** register → log in → log out; wrong password message; expired session goes back to log in ✅ _(Playwright, `tests/e2e/auth.spec.ts`, desktop and phone, against the mock API; in CI before deploy)_
 
 ### M4 — Salary & income
 

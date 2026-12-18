@@ -66,14 +66,14 @@ function DeviceRow({
   const mobile = device?.os === 'iOS' || device?.os === 'Android';
 
   return (
-    <li className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
+    <li className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[auto_1fr_auto]">
       <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-subtle text-ink">
         <Icon name={mobile ? 'user' : 'globe'} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-ink">
           {/* Plain text only: the user agent comes from the client. */}
-          <span className="truncate">{name}</span>
+          <span className="break-words">{name}</span>
           {session.current && <Badge tone="safe">{t('devices.thisDevice')}</Badge>}
         </p>
         <p className="text-label font-normal text-muted">
@@ -81,7 +81,12 @@ function DeviceRow({
           {t('devices.signedIn', { date: signedIn })}
         </p>
       </div>
-      <Button variant={session.current ? 'danger' : 'secondary'} loading={busy} onClick={onSignOut}>
+      <Button
+        variant={session.current ? 'danger' : 'secondary'}
+        loading={busy}
+        onClick={onSignOut}
+        className="col-start-2 justify-self-start sm:col-start-auto sm:justify-self-end"
+      >
         {session.current ? t('devices.signOutThis') : t('devices.signOut')}
       </Button>
     </li>

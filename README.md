@@ -35,17 +35,18 @@ also works. To start over, run `localStorage.removeItem('st-mock-db')` in the co
 
 ## Scripts
 
-| Script                              | What it does                                                          |
-| ----------------------------------- | --------------------------------------------------------------------- |
-| `pnpm dev`                          | Dev server on port 5173                                               |
-| `pnpm build` / `pnpm preview`       | Type-check and build to `dist/` / serve the build                     |
-| `pnpm test` / `pnpm test:watch`     | Vitest + React Testing Library, API mocked with MSW                   |
-| `pnpm storybook`                    | Component workshop on port 6006 (light/dark and en/km in the toolbar) |
-| `pnpm lint` / `pnpm lint:fix`       | ESLint over the whole repo                                            |
-| `pnpm typecheck`                    | `tsc --noEmit`                                                        |
-| `pnpm format` / `pnpm format:check` | Prettier write / check                                                |
-| `pnpm pages:dev`                    | Serve `dist/` with the Pages Function, like Cloudflare does           |
-| `pnpm gen:api`                      | `src/api/schema.d.ts` from `OPENAPI_URL`, once the API publishes it   |
+| Script                              | What it does                                                                                                                 |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                          | Dev server on port 5173                                                                                                      |
+| `pnpm build` / `pnpm preview`       | Type-check and build to `dist/` / serve the build                                                                            |
+| `pnpm test` / `pnpm test:watch`     | Vitest + React Testing Library, API mocked with MSW                                                                          |
+| `pnpm storybook`                    | Component workshop on port 6006 (light/dark and en/km in the toolbar)                                                        |
+| `pnpm test:e2e`                     | Playwright, desktop and phone, against the mock API (`vite --mode e2e`). First time: `pnpm exec playwright install chromium` |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint over the whole repo                                                                                                   |
+| `pnpm typecheck`                    | `tsc --noEmit`                                                                                                               |
+| `pnpm format` / `pnpm format:check` | Prettier write / check                                                                                                       |
+| `pnpm pages:dev`                    | Serve `dist/` with the Pages Function, like Cloudflare does                                                                  |
+| `pnpm gen:api`                      | `src/api/schema.d.ts` from `OPENAPI_URL`, once the API publishes it                                                          |
 
 ## Where things are
 

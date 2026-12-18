@@ -13,3 +13,4 @@ test-results
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+blob-report
