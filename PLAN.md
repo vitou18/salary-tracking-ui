@@ -193,9 +193,9 @@ Needs no API, so it starts on day one.
 ### M6 — Spending
 
 - **6.1 UI:**
-  - [ ] Add spending pop-up: amount with a USD/KHR switch (default from profile), name, category chips (with "Manage" link), date, paid with, note, repeat monthly
-  - [ ] Live hint: "today after this: $41.00 of $11.29 limit"
-  - [ ] Edit and delete an item
+  - [x] Add spending pop-up: amount with a USD/KHR switch (default from profile), name, category chips (with "Manage" link), date, paid with, note, repeat monthly
+  - [x] Live hint: "today after this: $41.00 of $11.29 limit"
+  - [x] Edit and delete an item _(`src/features/spending/`; opens from `?add=spending` or `?expense=<id>` on any page; component tests in `spending.test.tsx`)_
 - **6.2 Test:** validation messages; item appears on dashboard and report after save
 
 ### M7 — Dashboard
@@ -301,9 +301,14 @@ Needs no API, so it starts on day one.
 - **Categories show this month's spending from `GET /dashboard`** (`byCategory` of the selected currency): the category list itself has no totals, and the dashboard is the one call whose figures agree with each other. The mock answers `/dashboard` now; alerts in it stay empty until M9.
 - **A category's budget is entered in the selected currency.** A budget set in the other currency is named in the row ("$35.00 · budget in KHR"), never compared with this currency's spending, and stays as it is unless the user types a new amount (which replaces it: the API holds one budget per category).
 - **Delete says beforehand what will happen:** "This cannot be undone." with a Delete button for an unused category; "used by N items … will be archived" with an Archive button otherwise. Archived categories sit behind "Show archived (N)" with a Restore button each, and a new category whose name an archived one holds offers "Restore <name>" instead of an error (categories.md §4).
+- **Add spending keeps a currency switch** ($ USD · ៛ KHR), as planned for 6.1, though the design has none: one purchase is in one currency, and someone paid in dollars still buys things in riel. It starts on the selected currency and shows one amount; nothing else in the app shows both currencies.
+- **Edit opens from a link, `?expense=<id>`** (`editSpendingSearch` in `src/layouts/navItems.ts`), the same pop-up with the item filled in, plus Delete with a confirm. The lists that link to it come with the dashboard (M7) and reports (M8).
+- **Dates:** today is sent without `spentAt` (the API stamps now); another day is sent as midday in the user's timezone, as the API's repeat job does; moving an item to another day keeps its clock time. Future dates are refused. The live hint shows only for today, from the dashboard's `spentToday` and `dailyLimit` in the chosen currency.
+- **"Repeat every month" logs this item and creates a repeat** on the same day of the month (the 29th–31st become the 28th, the API's limit). The API never back-fills a day that has come, so the first automatic one is next month; the switch says which month. Edit does not manage repeats: there is no Repeats screen in this plan (see open questions).
 - **No `openapi.json` yet.** The API docs pack is Markdown plus `.http` files. Until the API publishes `openapi.json`, request and response types are written once in `src/api/types.ts` straight from the docs pack, then replaced by generated types.
 
 **Still open**
 
 - [ ] Who translates and checks the Khmer text?
 - [ ] Terms of Use and Privacy Policy: the Register design asks the user to agree to them. Are there pages to link to, and should the API record consent?
+- [ ] Monthly repeats: the API can list, pause, change and delete them (`/recurring-expenses`), but no design or plan item shows them. Should Settings get a "Repeats" page, so a repeat set up from Add spending can be stopped?

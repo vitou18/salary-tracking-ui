@@ -5,8 +5,10 @@ import type {
   IncomeSettings,
   Me,
   MonthlyIncome,
+  RecurringExpense,
   Session,
 } from '@/api/types';
+import { localDate } from '@/lib/date';
 import { addMonths, currentMonth, type MonthKey } from '@/lib/month';
 import { meFixture } from './fixtures';
 
@@ -37,14 +39,17 @@ export interface MockDb {
   categories: Record<string, StoredCategory[]>;
   /** user id → expenses, newest last */
   expenses: Record<string, StoredExpense[]>;
-  /** user id → monthly repeats (only what M5 needs until M6 builds them) */
-  recurring: Record<string, { id: string; categoryId: string }[]>;
+  /** user id → monthly repeats */
+  recurring: Record<string, StoredRecurring[]>;
   /** reset token → user id */
   resetTokens: Record<string, string>;
 }
 
 export type StoredCategory = Omit<Category, 'expenseCount' | 'recurringCount'>;
 export type StoredExpense = Omit<Expense, 'category'> & { categoryId: string };
+export type StoredRecurring = Omit<RecurringExpense, 'category' | 'nextRunOn'> & {
+  categoryId: string;
+};
 
 /** The six every account starts with (docs/api/categories.md §2, §7.1), no budgets. */
 const DEFAULT_CATEGORIES = [
@@ -143,6 +148,7 @@ function demoSpending(createdAt: string): Pick<MockDb, 'categories' | 'expenses'
 
   const month = currentMonth(meFixture.timezone);
   const firstDay = `${month}-01`;
+  const today = localDate(meFixture.timezone);
   const lastMonthDay = `${addMonths(month, -1)}-15`;
   const item = (
     categoryId: string,
@@ -175,8 +181,8 @@ function demoSpending(createdAt: string): Pick<MockDb, 'categories' | 'expenses'
     expenses: {
       [meFixture.id]: [
         item(shopping.id, 'New shoes', '30.20', lastMonthDay),
-        item(food!.id, 'Coffee and a croissant', '4.75'),
-        item(food!.id, 'Lunch with team', '14.50'),
+        item(food!.id, 'Coffee and a croissant', '4.75', today),
+        item(food!.id, 'Lunch with team', '14.50', today),
         item(food!.id, 'Groceries', '66.95'),
         item(food!.id, 'Num pang', '20000', firstDay, 'KHR'),
         item(transport!.id, 'Tuk-tuk to office', '12.00'),

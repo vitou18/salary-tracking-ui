@@ -58,7 +58,7 @@ export function Modal({
             WIDTH[size],
           )}
         >
-          <header className={cn('flex items-center gap-3 px-5 pb-2 pt-5', sheet && 'pt-6 sm:pt-5')}>
+          <div className={cn('flex items-center gap-3 px-5 pb-2 pt-5', sheet && 'pt-6 sm:pt-5')}>
             {sheet && (
               <IconButton
                 icon="back"
@@ -84,12 +84,12 @@ export function Modal({
               onClick={onClose}
               className={cn('-mr-2 self-start', sheet && 'hidden sm:inline-flex')}
             />
-          </header>
+          </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3">{children}</div>
           {footer && (
-            <footer className="flex flex-col-reverse gap-3 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:justify-end">
+            <div className="flex flex-col-reverse gap-3 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:justify-end">
               {footer}
-            </footer>
+            </div>
           )}
         </DialogPanel>
       </div>

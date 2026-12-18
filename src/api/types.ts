@@ -151,6 +151,10 @@ export type CategoryPatch = Partial<Pick<Category, 'name' | 'color' | 'sortOrder
 export type CategoryDeleteResult =
   { outcome: 'deleted'; category: null } | { outcome: 'archived'; category: Category };
 
+/** docs/api/reports.md §5 (CSV `payment_method`). */
+export type PaymentMethod = 'cash' | 'card' | 'bank' | 'other';
+export const PAYMENT_METHODS: readonly PaymentMethod[] = ['cash', 'card', 'bank', 'other'];
+
 /** docs/api/expenses.md §3: one expense, one currency. */
 export interface Expense {
   id: string;
@@ -160,12 +164,55 @@ export interface Expense {
   spentAt: string;
   localDate: string;
   localTime: string;
-  paymentMethod: string;
+  paymentMethod: PaymentMethod;
   note: string | null;
   category: Pick<Category, 'id' | 'name' | 'color' | 'archived'>;
   recurringId: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** POST /expenses: only categoryId, name, currency and amount are required. */
+export interface ExpenseBody {
+  categoryId: string;
+  name: string;
+  currency: Currency;
+  amount: Amount;
+  /** An instant with an offset; left out, it is now. */
+  spentAt?: string;
+  paymentMethod?: PaymentMethod;
+  note?: string | null;
+}
+
+/** PATCH /expenses/{id}: a field left out is unchanged; currency and amount go together. */
+export type ExpensePatch = Partial<Omit<ExpenseBody, 'currency' | 'amount'>> &
+  ({ currency: Currency; amount: Amount } | { currency?: never; amount?: never });
+
+/** docs/api/expenses.md §4: a monthly repeat is a rule, not spending. */
+export interface RecurringExpense {
+  id: string;
+  name: string;
+  currency: Currency;
+  amount: Amount;
+  /** 1–28, so every repeat lands in every month. */
+  dayOfMonth: number;
+  paymentMethod: PaymentMethod;
+  active: boolean;
+  lastRunMonth: string | null;
+  nextRunOn: string | null;
+  category: Pick<Category, 'id' | 'name' | 'color' | 'archived'>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecurringExpenseBody {
+  categoryId: string;
+  name: string;
+  currency: Currency;
+  amount: Amount;
+  dayOfMonth: number;
+  paymentMethod?: PaymentMethod;
+  active?: boolean;
 }
 
 /** docs/api/dashboard.md §7: one category's spending in one currency block. */

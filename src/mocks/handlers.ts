@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { categoryHandlers } from './categories';
 import { dashboardHandlers } from './dashboard';
+import { expenseHandlers } from './expenses';
 import { API, apiError, csrfFailed, invalid, userAgentOf, withUser, type Details } from './respond';
 import type {
   Envelope,
@@ -339,4 +340,5 @@ export const handlers = [
   ...monthlyHandlers,
   ...categoryHandlers,
   ...dashboardHandlers,
+  ...expenseHandlers,
 ];

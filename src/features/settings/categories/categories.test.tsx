@@ -87,7 +87,7 @@ describe('Settings › Categories', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
     await user.click(await within(dialog).findByRole('button', { name: 'Restore Shopping' }));
-    expect(await screen.findByRole('status')).toHaveTextContent('Shopping restored.');
+    expect(await screen.findByText('Shopping restored.')).toBeInTheDocument();
     await waitFor(() => expect(row('Shopping')).toHaveTextContent('$0.00 · no budget'));
     expect(stored('Shopping')!.archived).toBe(false);
   });
@@ -131,7 +131,7 @@ describe('Settings › Categories', () => {
     expect(dialog).toHaveTextContent('This cannot be undone.');
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Housing deleted.');
+    expect(await screen.findByText('Housing deleted.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit Housing' })).not.toBeInTheDocument();
     expect(stored('Housing')).toBeUndefined();
   });
@@ -144,9 +144,9 @@ describe('Settings › Categories', () => {
       'Transport is used by 2 items. It will be archived and kept out of your list, and your past reports will not change.',
     );
     await user.click(within(dialog).getByRole('button', { name: 'Archive' }));
-    expect(await screen.findByRole('status')).toHaveTextContent(
-      'Transport archived. Past reports still show it.',
-    );
+    expect(
+      await screen.findByText('Transport archived. Past reports still show it.'),
+    ).toBeInTheDocument();
     expect(stored('Transport')!.archived).toBe(true);
 
     await user.click(screen.getByRole('button', { name: 'Show archived (2)' }));

@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { buttonClasses, Icon, type IconName } from '@/components/ui';
+import { SpendingModalHost } from '@/features/spending/SpendingModal';
 import { BrandMark } from './BrandMark';
 import { ADD_SPENDING_SEARCH, NAV_ITEMS } from './navItems';
 
@@ -55,6 +56,8 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <SpendingModalHost />
 
       <nav
         aria-label={t('nav.bottom')}

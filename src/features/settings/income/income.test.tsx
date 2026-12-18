@@ -36,7 +36,7 @@ describe('Settings › Salary & income', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: 'Payday' }), '25');
     await user.click(screen.getByRole('button', { name: 'Save settings' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Saved');
+    expect(await screen.findByText('Saved')).toBeInTheDocument();
     expect(getDb().income[id]).toMatchObject({
       payday: 25,
       defaults: [

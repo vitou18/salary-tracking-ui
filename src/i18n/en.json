@@ -231,5 +231,53 @@
     "duplicateArchived": "You already have {{name}}, but it is archived. Restore it instead of creating a second one.",
     "empty": "No categories yet",
     "emptyHint": "Add one to group your spending."
+  },
+  "spending": {
+    "addTitle": "Add spending",
+    "editTitle": "Edit spending",
+    "amount": "Amount",
+    "currency": "Currency",
+    "name": "Name",
+    "namePlaceholder": "e.g. Iced coffee",
+    "category": "Category",
+    "manage": "Manage",
+    "noCategories": "No categories to pick from yet.",
+    "archivedCategory": "{{name}} (archived)",
+    "date": "Date",
+    "paidWith": "Paid with",
+    "methods": {
+      "cash": "Cash",
+      "card": "Card",
+      "bank": "Bank transfer",
+      "other": "Other"
+    },
+    "note": "Note (optional)",
+    "repeat": "Repeat every month",
+    "repeatHint": "For fixed costs like rent or phone",
+    "repeatFrom": "On the {{day}} of every month, from {{month}}",
+    "fromRepeat": "Added by a monthly repeat. Changes here apply to this item only.",
+    "todayAfter": "Today after this: {{after}} of {{limit}} limit",
+    "todayAfterNoLimit": "Today after this: {{after}}",
+    "save": "Save spending",
+    "saveChanges": "Save changes",
+    "delete": "Delete",
+    "deleteTitle": "Delete this spending?",
+    "deleteBody": "{{name}}, {{amount}}. This cannot be undone.",
+    "cancel": "Cancel",
+    "saved": "Spending saved.",
+    "savedRepeat": "Spending saved. It will repeat every month.",
+    "repeatFailed": "Spending saved, but the monthly repeat could not be set up.",
+    "updated": "Changes saved.",
+    "deleted": "Spending deleted.",
+    "notFound": "This spending no longer exists.",
+    "errors": {
+      "amountRequired": "Enter an amount",
+      "amountZero": "Enter an amount more than zero",
+      "nameRequired": "Enter a name",
+      "categoryRequired": "Pick a category",
+      "dateRequired": "Pick a date",
+      "dateFuture": "The date cannot be in the future",
+      "categoryArchived": "That category is archived. Pick another one."
+    }
   }
 }

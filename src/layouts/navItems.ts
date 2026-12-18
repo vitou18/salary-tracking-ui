@@ -28,5 +28,8 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-/** The Add spending pop-up opens on any page from this search param (built in M6). */
+/** The Add spending pop-up opens on any page from this search param. */
 export const ADD_SPENDING_SEARCH = '?add=spending';
+
+/** The same pop-up, editing one item: `?expense=<id>`. Lists link here (M7, M8). */
+export const editSpendingSearch = (id: string) => `?expense=${encodeURIComponent(id)}`;
