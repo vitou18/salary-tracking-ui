@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { categoryHandlers } from './categories';
+import { alertHandlers } from './alerts';
 import { dashboardHandlers } from './dashboard';
 import { expenseHandlers } from './expenses';
 import { reportHandlers } from './reports';
@@ -344,4 +345,5 @@ export const handlers = [
   ...dashboardHandlers,
   ...expenseHandlers,
   ...reportHandlers,
+  ...alertHandlers,
 ];

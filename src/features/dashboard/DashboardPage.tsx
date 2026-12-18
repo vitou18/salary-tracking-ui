@@ -1,13 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import type {
-  Currency,
-  Dashboard,
-  DashboardAlert,
-  DashboardCurrency,
-  MonthlyReportCurrency,
-} from '@/api/types';
+import type { Currency, Dashboard, DashboardCurrency, MonthlyReportCurrency } from '@/api/types';
 import {
   AlertBanner,
   buttonClasses,
@@ -36,6 +30,7 @@ import {
 } from '@/lib/month';
 import { queryKeys } from '@/lib/queryKeys';
 import { getDashboard } from './api';
+import { alertText } from './alertText';
 import { DailyChart } from './DailyChart';
 
 /** Months offered by the picker: this one and the eleven before it. */
@@ -374,38 +369,4 @@ function WhereMoneyGoes({ block, month }: { block: DashboardCurrency; month: Mon
       )}
     </Card>
   );
-}
-
-function alertText(
-  a: DashboardAlert,
-  t: ReturnType<typeof useTranslation>['t'],
-): { title: string; children: string } {
-  const money = (v: string) => formatMoney(v, a.currency);
-  if (a.code === 'DAILY_OVER') {
-    const times = toMinor(a.actual, a.currency) / Math.max(1, toMinor(a.limit, a.currency));
-    return {
-      title: t('dashboard.alerts.dailyTitle'),
-      children: t('dashboard.alerts.dailyBody', {
-        actual: money(a.actual),
-        limit: money(a.limit),
-        times: (Math.floor(times * 10) / 10).toFixed(1),
-      }),
-    };
-  }
-  if (a.code === 'CATEGORY_OVER')
-    return {
-      title: t('dashboard.alerts.categoryTitle', { name: a.categoryName }),
-      children: t('dashboard.alerts.categoryBody', {
-        actual: money(a.actual),
-        limit: money(a.limit),
-      }),
-    };
-  return {
-    title: t('dashboard.alerts.thresholdTitle', { pct: a.thresholdPct }),
-    children: t('dashboard.alerts.thresholdBody', {
-      actual: money(a.actual),
-      limit: money(a.limit),
-      pct: a.thresholdPct,
-    }),
-  };
 }

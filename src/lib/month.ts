@@ -71,10 +71,14 @@ export function ordinalDay(day: number, language: string): string {
   return `${day}${suffix}`;
 }
 
-/** "Nov" / Khmer month name, no year: for "vs Nov" beside this month's figures. */
-export function formatMonthName(key: MonthKey, language: string): string {
-  const { year, month } = parseMonth(key);
-  return new Intl.DateTimeFormat(intlLocale(language), { month: 'short', timeZone: 'UTC' }).format(
-    Date.UTC(year, month - 1, 1),
+/** "Nov" (or "November" with 'long') / Khmer month name, no year: "vs Nov", "31 days in December". */
+export function formatMonthName(
+  key: MonthKey,
+  language: string,
+  month: 'long' | 'short' = 'short',
+): string {
+  const { year, month: m } = parseMonth(key);
+  return new Intl.DateTimeFormat(intlLocale(language), { month, timeZone: 'UTC' }).format(
+    Date.UTC(year, m - 1, 1),
   );
 }

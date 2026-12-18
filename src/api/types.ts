@@ -337,3 +337,17 @@ export interface ExpenseFilters {
   currency?: Currency;
   q?: string;
 }
+
+/** PUT /alert-settings: the whole setting (alerts.md §4). */
+export type AlertSettingsBody = Omit<AlertSettings, 'updatedAt'>;
+
+/** The four warning points the API accepts (alerts.md §4). */
+export const THRESHOLD_PCTS = [50, 80, 90, 100] as const;
+
+/** GET /alerts/current: the same list the dashboard carries (alerts.md §5). */
+export interface CurrentAlerts {
+  month: string;
+  today: string;
+  isCurrentMonth: boolean;
+  alerts: DashboardAlert[];
+}

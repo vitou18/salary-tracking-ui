@@ -13,9 +13,9 @@ import { AuthLayout } from '@/layouts/AuthLayout';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { ReportsPage } from '@/features/reports/ReportsPage';
-import { Placeholder } from '@/pages/Placeholder';
+import { AlertsPage } from '@/features/settings/alerts/AlertsPage';
 
-/** PLAN.md §6. Placeholders are replaced by each module's pages. */
+/** PLAN.md §6. */
 export const routes: RouteObject[] = [
   {
     // Signed-out only: someone with a session goes straight to the app.
@@ -55,7 +55,7 @@ export const routes: RouteObject[] = [
               { path: 'profile', element: <ProfilePage /> },
               { path: 'income', element: <IncomePage /> },
               { path: 'categories', element: <CategoriesPage /> },
-              { path: 'alerts', element: <Placeholder title="settingsAlerts" module="M9" /> },
+              { path: 'alerts', element: <AlertsPage /> },
             ],
           },
         ],

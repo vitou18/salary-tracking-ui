@@ -32,7 +32,8 @@ export function expenseView(userId: string, e: StoredExpense): Expense {
 
 const newestFirst = (a: StoredExpense, b: StoredExpense) => b.spentAt.localeCompare(a.spentAt);
 
-function dashboard(user: MockUser, month: MonthKey): Dashboard {
+/** Exported so `/alerts/current` reads the very same alerts (alerts.md §5). */
+export function dashboard(user: MockUser, month: MonthKey): Dashboard {
   const s = monthSummary(user, month);
   const alerts: DashboardAlert[] = [];
 

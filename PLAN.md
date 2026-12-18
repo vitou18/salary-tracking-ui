@@ -218,8 +218,8 @@ Needs no API, so it starts on day one.
 ### M9 — Spending alerts
 
 - **9.1 UI:**
-  - [ ] Settings › Spending alerts: daily limit auto/custom for each currency, switches, threshold pills, preview
-  - [ ] Dashboard banner driven by `/alerts/current`
+  - [x] Settings › Spending alerts: daily limit auto/custom for each currency, switches, threshold pills, preview _(`src/features/settings/alerts/`; component tests in `alerts.test.tsx`; the mock answers `/alert-settings` and `/alerts/current`)_
+  - [x] Dashboard banner driven by `/alerts/current` _(kept on `/dashboard`'s `alerts`, which is the same list from the same evaluator: alerts.md §5 says to use one, not both, and the home screen already has it. A test checks the two lists are equal. See decisions.)_
 - **9.2 Test:** each switch on and off changes the banner
 
 ### M10 — Profile & app settings
@@ -315,6 +315,10 @@ Needs no API, so it starts on day one.
 - **Category chips** are the active categories plus any archived one with spending in this month, so an archived category's spending can still be filtered.
 - **Past months** are the six before the month on screen, newest first. A month before the account was opened is left out unless something was spent in it: the default income applies to every month (reports.md §4), so it would read as "saved" everything. Choosing a month opens it.
 - **Export downloads exactly the rows on screen** (month, currency, category and search), with the server's filename from `Content-Disposition`. A refused export (over 10,000 rows) shows a banner. The design has no export button; it sits beside the page title.
+- **The dashboard banners keep using `/dashboard`'s `alerts`, not `/alerts/current`** (9.1 asked for the latter). alerts.md §5 says the two return the same list from the same functions and that the home screen should use `/dashboard` rather than call both. The mock serves `/alerts/current` from the dashboard's own evaluator, and a test checks the lists are equal, so switching later is one line.
+- **Spending alerts shows the selected currency only.** The custom daily limit is entered in it; a custom limit in the other currency is sent back unchanged (PUT replaces the whole setting). Custom with no figure in any currency is stopped before sending (the API would refuse it, alerts.md §4); an empty amount with a figure in the other currency means "no daily limit in this currency".
+- **The preview is live:** the banners the dashboard would show right now if the form were saved, worked out from this month's `/dashboard` figures with the API's three rules, in the same words as the dashboard. It is labelled as a preview; the dashboard itself only shows what the API sends. With nothing to show it says so.
+- **The placeholder page is gone:** every screen in §6 now exists.
 - **No `openapi.json` yet.** The API docs pack is Markdown plus `.http` files. Until the API publishes `openapi.json`, request and response types are written once in `src/api/types.ts` straight from the docs pack, then replaced by generated types.
 
 **Still open**

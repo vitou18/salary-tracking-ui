@@ -26,9 +26,6 @@
     "settingsCategories": "Categories",
     "settingsAlerts": "Spending alerts"
   },
-  "placeholder": {
-    "comingIn": "This screen is built in {{module}}."
-  },
   "notFound": {
     "code": "404",
     "title": "Page not found",
@@ -366,5 +363,32 @@
     "spentOnly": "Spent {{spent}}, no income set",
     "saved": "Saved {{amount}}",
     "over": "Over {{amount}}"
+  },
+  "alerts": {
+    "subtitle": "Get warned before you spend too much, today or this month.",
+    "dailyLimit": "Daily limit",
+    "auto": "Auto",
+    "custom": "Custom",
+    "autoFormula": "Income {{income}} ÷ {{days}} days in {{month}}",
+    "perDay": "per day",
+    "noIncome": "No {{currency}} income is set for {{month}}, so there is no automatic limit.",
+    "customLabel": "Your daily limit",
+    "customHint": "Replaces the automatic {{auto}} a day. Leave empty for no daily limit in {{currency}}.",
+    "customHintNoAuto": "Leave empty for no daily limit in {{currency}}.",
+    "limitRequired": "Enter a daily limit, or choose Auto.",
+    "limitZero": "Enter an amount greater than zero.",
+    "notifyWhen": "Notify me when",
+    "dailyOver": "Today is over my daily limit",
+    "dailyOverHint": "Warning banner on the dashboard",
+    "categoryOver": "A category goes over budget",
+    "categoryOverHint": "Uses budgets from Categories",
+    "threshold": "Monthly spending reaches",
+    "thresholdAt": "Notify at {{at}} of {{income}}",
+    "thresholdNoIncome": "Needs a {{currency}} income for {{month}}.",
+    "preview": "Preview",
+    "previewHint": "What the dashboard would show right now with these settings.",
+    "previewNone": "No alerts right now with these settings.",
+    "save": "Save alerts",
+    "saved": "Saved"
   }
 }
