@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
+import { createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards';
 import { LoginPage } from '@/features/auth/LoginPage';
@@ -6,7 +6,11 @@ import { RegisterPage } from '@/features/auth/RegisterPage';
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
 import { IncomePage } from '@/features/settings/income/IncomePage';
 import { CategoriesPage } from '@/features/settings/categories/CategoriesPage';
+import { DevicesPage } from '@/features/settings/profile/DevicesPage';
+import { PasswordPage } from '@/features/settings/profile/PasswordPage';
 import { ProfilePage } from '@/features/settings/profile/ProfilePage';
+import { SettingsHome } from '@/features/settings/SettingsHome';
+import { settingsHandle } from '@/features/settings/settingsRoutes';
 import { SettingsLayout } from '@/features/settings/SettingsLayout';
 import { AppLayout } from '@/layouts/AppLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
@@ -50,12 +54,37 @@ export const routes: RouteObject[] = [
             path: 'settings',
             element: <SettingsLayout />,
             children: [
-              // The phone list page from the Settings design arrives with M10.
-              { index: true, element: <Navigate to="profile" replace /> },
-              { path: 'profile', element: <ProfilePage /> },
-              { path: 'income', element: <IncomePage /> },
-              { path: 'categories', element: <CategoriesPage /> },
-              { path: 'alerts', element: <AlertsPage /> },
+              { index: true, element: <SettingsHome /> },
+              {
+                path: 'profile',
+                element: <ProfilePage />,
+                handle: settingsHandle('pages.settingsProfile'),
+              },
+              {
+                path: 'income',
+                element: <IncomePage />,
+                handle: settingsHandle('pages.settingsIncome'),
+              },
+              {
+                path: 'categories',
+                element: <CategoriesPage />,
+                handle: settingsHandle('pages.settingsCategories'),
+              },
+              {
+                path: 'alerts',
+                element: <AlertsPage />,
+                handle: settingsHandle('pages.settingsAlerts'),
+              },
+              {
+                path: 'password',
+                element: <PasswordPage />,
+                handle: settingsHandle('pages.settingsPassword'),
+              },
+              {
+                path: 'devices',
+                element: <DevicesPage />,
+                handle: settingsHandle('pages.settingsDevices'),
+              },
             ],
           },
         ],

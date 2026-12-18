@@ -21,10 +21,12 @@
     "dashboard": "Dashboard",
     "reports": "Monthly report",
     "settings": "Settings",
-    "settingsProfile": "Profile & app",
+    "settingsProfile": "Profile",
     "settingsIncome": "Salary & income",
     "settingsCategories": "Categories",
-    "settingsAlerts": "Spending alerts"
+    "settingsAlerts": "Spending alerts",
+    "settingsPassword": "Change password",
+    "settingsDevices": "Signed-in devices"
   },
   "notFound": {
     "code": "404",
@@ -140,13 +142,30 @@
     "KHR": "KHR ៛"
   },
   "settings": {
-    "sections": "Settings sections",
     "loggingOut": "Logging out…",
     "logout": "Log out",
-    "account": "Account"
+    "account": "Account",
+    "back": "Back to Settings",
+    "profile": "Your profile",
+    "edit": "Edit",
+    "editProfile": "Edit profile",
+    "money": "Money",
+    "app": "App",
+    "payday": "payday {{day}}",
+    "incomeEveryMonth": "{{amount}} every month",
+    "incomeByMonth": "Set by month",
+    "incomeNotSet": "No income set",
+    "categoriesSummary_one": "{{count}} category · add, edit, set budgets",
+    "categoriesSummary_other": "{{count}} categories · add, edit, set budgets",
+    "dailyLimit": "Daily limit {{amount}}",
+    "noDailyLimit": "No daily limit",
+    "warnAt": "warn at {{pct}}%",
+    "currency": "Currency",
+    "currencyHint": "Every screen shows amounts in this currency. Nothing already saved is converted.",
+    "language": "Language",
+    "darkMode": "Dark mode"
   },
   "devices": {
-    "title": "Signed-in devices",
     "subtitle": "Where your account is signed in now. Sign out any device you do not recognise.",
     "thisDevice": "This device",
     "signOut": "Sign out",
@@ -171,11 +190,9 @@
     "save": "Save settings",
     "saved": "Saved",
     "byMonth": "Income by month",
-    "byMonthHint": "Months with their own income, this year and next.",
     "usesDefault": "Uses default",
     "custom": "Custom",
     "notSet": "Not set",
-    "thisMonth": "This month",
     "addMonth": "Set income for a month",
     "editMonth": "Edit",
     "monthTitle": "Income for a month",
@@ -390,5 +407,23 @@
     "previewNone": "No alerts right now with these settings.",
     "save": "Save alerts",
     "saved": "Saved"
+  },
+  "profile": {
+    "name": "Full name",
+    "nameRequired": "Enter your name",
+    "email": "Email",
+    "emailFixed": "Your email can't be changed: it is how you log in and reset your password.",
+    "save": "Save profile",
+    "saved": "Saved"
+  },
+  "password": {
+    "subtitle": "Enter your current password, then the new one.",
+    "current": "Current password",
+    "currentRequired": "Enter your current password",
+    "wrong": "That password is not right.",
+    "same": "Choose a password different from the current one",
+    "submit": "Change password",
+    "changed": "Password changed",
+    "othersSignedOut": "You are still logged in here. Every other device was logged out."
   }
 }

@@ -13,10 +13,13 @@ const PAGES: [path: string, heading: string, signedIn: boolean][] = [
   ['/register', 'Create your account', false],
   ['/forgot-password', 'Forgot password', false],
   [`/reset-password?token=${DEMO_RESET_TOKEN}`, 'Choose a new password', false],
-  ['/settings/profile', 'Settings', true],
-  ['/settings/income', 'Settings', true],
-  ['/settings/categories', 'Settings', true],
-  ['/settings/alerts', 'Settings', true],
+  ['/settings', 'Settings', true],
+  ['/settings/profile', 'Profile', true],
+  ['/settings/income', 'Salary & income', true],
+  ['/settings/categories', 'Categories', true],
+  ['/settings/alerts', 'Spending alerts', true],
+  ['/settings/password', 'Change password', true],
+  ['/settings/devices', 'Signed-in devices', true],
   ['/', 'Salary Tracking', true],
   ['/?add=spending', 'Salary Tracking', true],
   ['/reports', 'Monthly report', true],
@@ -26,7 +29,8 @@ describe('pages: axe', () => {
   it.each(PAGES)('%s', async (path, heading, signedIn) => {
     renderApp(path, { signedIn });
     await screen.findByRole('heading', { level: 1, name: heading });
-    if (path === '/settings/profile') await screen.findByText('This device');
+    if (path === '/settings/devices') await screen.findByText('This device');
+    if (path === '/settings') await screen.findByText(/warn at 80%/);
     if (path === '/') await screen.findByRole('button', { name: 'Show as table' });
     if (path === '/settings/alerts') await screen.findByText('Notify me when');
     if (path === '/reports') await screen.findByText(/^Saved /);

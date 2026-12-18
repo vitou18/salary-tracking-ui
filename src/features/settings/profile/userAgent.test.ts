@@ -41,8 +41,11 @@ describe('describeUserAgent', () => {
 describe('relativeTime', () => {
   const now = Date.parse('2026-12-18T12:00:00Z');
   it('says hours, then days, and nothing under an hour', () => {
-    expect(relativeTime('2026-12-18T11:30:00Z', 'en-GB', now)).toBeNull();
-    expect(relativeTime('2026-12-18T09:00:00Z', 'en-GB', now)).toBe('3 hours ago');
-    expect(relativeTime('2026-12-16T12:00:00Z', 'en-GB', now)).toBe('2 days ago');
+    expect(relativeTime('2026-12-18T11:30:00Z', 'en', now)).toBeNull();
+    expect(relativeTime('2026-12-18T09:00:00Z', 'en', now)).toBe('3 hours ago');
+    expect(relativeTime('2026-12-16T12:00:00Z', 'en', now)).toBe('2 days ago');
+    expect(relativeTime('2026-12-18T09:00:00Z', 'km', now)).toBe('3 ម៉ោងមុន');
+    expect(relativeTime('2026-12-17T12:00:00Z', 'km', now)).toBe('ម្សិលមិញ');
+    expect(relativeTime('2026-12-16T12:00:00Z', 'km', now)).toBe('2 ថ្ងៃមុន');
   });
 });

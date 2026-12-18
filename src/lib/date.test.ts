@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, localDate, zonedInstant } from './date';
+import { formatDate, formatDayHeading, formatLongDay, localDate, zonedInstant } from './date';
 
 describe("dates in the user's timezone", () => {
   it('localDate uses the zone, not UTC (expenses.md §2)', () => {
@@ -17,5 +17,14 @@ describe("dates in the user's timezone", () => {
 
   it('formatDate', () => {
     expect(formatDate('2026-12-14', 'en')).toBe('14 Dec 2026');
+  });
+});
+
+describe('Khmer dates (own words: Chrome has no Khmer date data)', () => {
+  it('formats days and the greeting in Khmer', () => {
+    expect(formatDate('2026-12-14', 'km')).toBe('14 ធ្នូ 2026');
+    expect(formatDayHeading('2026-12-14', 'km')).toBe('ចន្ទ 14 ធ្នូ');
+    expect(formatLongDay('2026-12-18', 'km')).toBe('សុក្រ 18 ធ្នូ');
+    expect(formatLongDay('2026-12-18', 'en')).toBe('Friday 18 December');
   });
 });

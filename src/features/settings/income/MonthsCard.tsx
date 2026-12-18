@@ -73,7 +73,7 @@ export function MonthsCard({ currency }: { currency: Currency }) {
   rows.sort((a, b) => a.month.localeCompare(b.month));
 
   return (
-    <Card title={t('income.byMonth')} subtitle={t('income.byMonthHint')}>
+    <Card title={t('income.byMonth')}>
       {queries.some((q) => q.isPending) ? (
         <Loading>
           <SkeletonText lines={4} />
@@ -84,7 +84,7 @@ export function MonthsCard({ currency }: { currency: Currency }) {
           onRetry={() => queries.forEach((q) => void q.refetch())}
         />
       ) : (
-        <ul className="divide-y divide-border">
+        <ul>
           {rows.map((row) => (
             <li key={row.month}>
               <button
@@ -102,11 +102,6 @@ export function MonthsCard({ currency }: { currency: Currency }) {
                 <span className="min-w-0">
                   <span className="block text-[16px] text-ink">
                     {formatMonth(row.month, i18n.language)}
-                    {row.month === thisMonth && (
-                      <span className="ml-2 text-label font-normal text-muted">
-                        {t('income.thisMonth')}
-                      </span>
-                    )}
                   </span>
                   <span className="block truncate text-body text-muted">
                     {row.custom

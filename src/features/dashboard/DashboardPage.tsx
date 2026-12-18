@@ -19,12 +19,12 @@ import { useCurrency } from '@/hooks/useCurrency';
 import { ADD_SPENDING_SEARCH } from '@/layouts/navItems';
 import { cn } from '@/lib/cn';
 import { formatMoney, toMinor } from '@/lib/money';
+import { formatLongDay } from '@/lib/date';
 import {
   addMonths,
   compareMonths,
   currentMonth,
   formatMonth,
-  intlLocale,
   isMonthKey,
   type MonthKey,
 } from '@/lib/month';
@@ -75,14 +75,7 @@ export function DashboardPage() {
       { replace: true },
     );
 
-  const todayLabel = dashboard.data
-    ? new Intl.DateTimeFormat(intlLocale(i18n.language), {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        timeZone: 'UTC',
-      }).format(new Date(`${dashboard.data.today}T00:00:00Z`))
-    : '';
+  const todayLabel = dashboard.data ? formatLongDay(dashboard.data.today, i18n.language) : '';
 
   return (
     <div className="space-y-section">

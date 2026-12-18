@@ -1,3 +1,5 @@
+import { kmMonth } from './khmer';
+
 /**
  * Months travel as `YYYY-MM` strings, the form the API's `?month=` takes. No Date objects in
  * state: a Date carries a time zone, and the user's month is the API's business (it knows the
@@ -44,6 +46,7 @@ export function formatMonth(
   month: 'long' | 'short' = 'long',
 ): string {
   const { year, month: m } = parseMonth(key);
+  if (language === 'km') return `${kmMonth(m)} ${year}`;
   return new Intl.DateTimeFormat(intlLocale(language), {
     month,
     year: 'numeric',
@@ -78,6 +81,7 @@ export function formatMonthName(
   month: 'long' | 'short' = 'short',
 ): string {
   const { year, month: m } = parseMonth(key);
+  if (language === 'km') return kmMonth(m);
   return new Intl.DateTimeFormat(intlLocale(language), { month, timeZone: 'UTC' }).format(
     Date.UTC(year, m - 1, 1),
   );

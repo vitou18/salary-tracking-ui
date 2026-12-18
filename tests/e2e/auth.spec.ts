@@ -13,7 +13,7 @@ async function logIn(page: Page, email: string, password: string) {
 }
 
 async function logOut(page: Page) {
-  await page.goto('/settings/profile');
+  await page.goto('/settings');
   await page.getByRole('button', { name: 'Log out', exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
 }
@@ -52,7 +52,7 @@ test('a wrong password shows the API message and stays on Log in', async ({ page
 });
 
 test('an expired session goes back to Log in, then returns', async ({ page }) => {
-  await page.goto('/login?next=%2Fsettings%2Fprofile');
+  await page.goto('/login?next=%2Fsettings%2Fdevices');
   await logIn(page, DEMO.email, DEMO.password);
   await expect(page.getByText('This device')).toBeVisible();
 
@@ -61,11 +61,11 @@ test('an expired session goes back to Log in, then returns', async ({ page }) =>
   const iphone = page.getByRole('listitem').filter({ hasText: 'Safari on iOS' });
   await iphone.getByRole('button', { name: 'Sign out' }).click();
 
-  await expect(page).toHaveURL(/\/login\?expired=1&next=%2Fsettings%2Fprofile$/);
+  await expect(page).toHaveURL(/\/login\?expired=1&next=%2Fsettings%2Fdevices$/);
   await expect(page.getByText('Your session has ended. Log in again to carry on.')).toBeVisible();
 
   await logIn(page, DEMO.email, DEMO.password);
-  await expect(page).toHaveURL(/\/settings\/profile$/);
+  await expect(page).toHaveURL(/\/settings\/devices$/);
 });
 
 test('a reload keeps the user signed in (GET /me on start)', async ({ page }) => {

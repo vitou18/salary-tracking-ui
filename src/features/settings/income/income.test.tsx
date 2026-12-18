@@ -79,7 +79,6 @@ describe('Settings › Salary & income', () => {
     const custom = await showMonths(user);
     const current = screen.getByRole('button', { name: new RegExp(name(thisMonth)) });
 
-    expect(current).toHaveTextContent('This month');
     expect(current).toHaveTextContent('Uses default');
     expect(current).toHaveTextContent('$350.00');
     expect(custom).toHaveTextContent('Custom · includes bonus');

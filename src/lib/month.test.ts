@@ -4,6 +4,7 @@ import {
   compareMonths,
   currentMonth,
   formatMonth,
+  formatMonthName,
   isMonthKey,
   ordinalDay,
   type MonthKey,
@@ -30,7 +31,8 @@ describe('month helpers', () => {
   it('formats in English and Khmer', () => {
     expect(formatMonth('2026-12' as MonthKey, 'en')).toBe('December 2026');
     expect(formatMonth('2026-12' as MonthKey, 'en', 'short')).toBe('Dec 2026');
-    expect(formatMonth('2026-12' as MonthKey, 'km')).toMatch(/ធ្នូ/);
+    expect(formatMonth('2026-12' as MonthKey, 'km')).toBe('ធ្នូ 2026');
+    expect(formatMonthName('2026-01' as MonthKey, 'km')).toBe('មករា');
   });
 });
 

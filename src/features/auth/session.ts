@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '@/api/errors';
-import { getMe } from '@/api/me';
+import { getMe, patchMe } from '@/api/me';
 import type { Me } from '@/api/types';
 import { queryKeys } from '@/lib/queryKeys';
 import { setDarkMode } from '@/lib/theme';
@@ -68,6 +68,18 @@ export function useSignedOut() {
     queryClient.clear();
     navigate(`/login${search}`, { replace: true });
   };
+}
+
+/**
+ * PATCH /me. The answer is the whole profile, so it replaces the cached one and every screen
+ * follows: the currency picks its block, `useProfilePreferences` applies language and dark mode.
+ */
+export function useUpdateMe() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: patchMe,
+    onSuccess: (me) => queryClient.setQueryData(queryKeys.me, me),
+  });
 }
 
 export function useLogout() {

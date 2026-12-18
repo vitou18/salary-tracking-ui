@@ -1,3 +1,4 @@
+import { kmMonth, kmWeekday } from './khmer';
 import { intlLocale } from './month';
 
 /**
@@ -65,6 +66,7 @@ export function zonedInstant(date: DateKey, timeZone: string, time = '12:00'): s
 /** "14 Dec 2026" / Khmer. Formatted in UTC from the date's own fields, so nothing shifts. */
 export function formatDate(date: DateKey, language: string): string {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  if (language === 'km') return `${d} ${kmMonth(m)} ${y}`;
   return new Intl.DateTimeFormat(intlLocale(language), {
     day: 'numeric',
     month: 'short',
@@ -76,10 +78,23 @@ export function formatDate(date: DateKey, language: string): string {
 /** "Sun, 14 Dec" for a day heading in a list. Same UTC trick as `formatDate`. */
 export function formatDayHeading(date: DateKey, language: string): string {
   const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  if (language === 'km') return `${kmWeekday(y, m, d)} ${d} ${kmMonth(m)}`;
   return new Intl.DateTimeFormat(intlLocale(language), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
+    timeZone: 'UTC',
+  }).format(Date.UTC(y, m - 1, d));
+}
+
+/** "Friday 18 December" / "សុក្រ 18 ធ្នូ": the dashboard's greeting line. */
+export function formatLongDay(date: DateKey, language: string): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  if (language === 'km') return `${kmWeekday(y, m, d)} ${d} ${kmMonth(m)}`;
+  return new Intl.DateTimeFormat(intlLocale(language), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
     timeZone: 'UTC',
   }).format(Date.UTC(y, m - 1, d));
 }

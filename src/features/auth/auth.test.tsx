@@ -170,7 +170,7 @@ describe('Forgot and reset password', () => {
 
 describe('Session', () => {
   it('logs out from Settings and forgets the account', async () => {
-    const { router, queryClient } = renderApp('/settings/profile', { signedIn: true });
+    const { router, queryClient } = renderApp('/settings', { signedIn: true });
     await user().click(await screen.findByRole('button', { name: 'Log out' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(queryClient.getQueryData(['me'])).toBeUndefined();
@@ -178,19 +178,19 @@ describe('Session', () => {
   });
 
   it('goes back to Log in, with a note, when the session expires mid-use', async () => {
-    const { router } = renderApp('/settings/profile', { signedIn: true });
+    const { router } = renderApp('/settings/devices', { signedIn: true });
     const iphone = await screen.findByText('Safari on iOS');
     getDb().currentSessionId = null; // the cookie dies (30 days idle, or reset elsewhere)
 
     const row = iphone.closest('li')!;
     await user().click(within(row).getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
-    expect(router.state.location.search).toBe('?expired=1&next=%2Fsettings%2Fprofile');
+    expect(router.state.location.search).toBe('?expired=1&next=%2Fsettings%2Fdevices');
     expect(await screen.findByText(/Your session has ended/)).toBeInTheDocument();
   });
 
   it('lists devices, marks this one, and signs another out', async () => {
-    renderApp('/settings/profile', { signedIn: true });
+    renderApp('/settings/devices', { signedIn: true });
     const mine = (await screen.findByText('Chrome on Windows')).closest('li')!;
     expect(within(mine).getByText('This device')).toBeInTheDocument();
 

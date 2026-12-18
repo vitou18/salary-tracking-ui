@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import type { Session } from '@/api/types';
 import { Badge, Button, Card, ErrorState, Icon, Loading, SkeletonText } from '@/components/ui';
 import { deleteSession, listSessions } from '@/features/auth/api';
-import { useSignedOut } from '@/features/auth/session';
-import { intlLocale } from '@/lib/month';
+import { useCurrentUser, useSignedOut } from '@/features/auth/session';
+import { formatDate, localDate } from '@/lib/date';
 import { queryKeys } from '@/lib/queryKeys';
 import { describeUserAgent, relativeTime } from './userAgent';
 
-/** Settings › Profile: where the account is signed in, with sign-out per device. */
+/** Settings › Signed-in devices: where the account is signed in, with sign-out per device. */
 export function DevicesCard() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -23,26 +23,29 @@ export function DevicesCard() {
   });
 
   return (
-    <Card title={t('devices.title')} subtitle={t('devices.subtitle')}>
-      {sessions.isPending ? (
-        <Loading>
-          <SkeletonText lines={4} />
-        </Loading>
-      ) : sessions.isError ? (
-        <ErrorState error={sessions.error} onRetry={() => void sessions.refetch()} />
-      ) : (
-        <ul className="divide-y divide-border">
-          {sessions.data.map((s) => (
-            <DeviceRow
-              key={s.id}
-              session={s}
-              busy={signOut.isPending && signOut.variables?.id === s.id}
-              onSignOut={() => signOut.mutate(s)}
-            />
-          ))}
-        </ul>
-      )}
-    </Card>
+    <div className="space-y-section">
+      <p className="text-[15px] text-muted">{t('devices.subtitle')}</p>
+      <Card>
+        {sessions.isPending ? (
+          <Loading>
+            <SkeletonText lines={4} />
+          </Loading>
+        ) : sessions.isError ? (
+          <ErrorState error={sessions.error} onRetry={() => void sessions.refetch()} />
+        ) : (
+          <ul className="divide-y divide-border">
+            {sessions.data.map((s) => (
+              <DeviceRow
+                key={s.id}
+                session={s}
+                busy={signOut.isPending && signOut.variables?.id === s.id}
+                onSignOut={() => signOut.mutate(s)}
+              />
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
   );
 }
 
@@ -56,13 +59,11 @@ function DeviceRow({
   onSignOut: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const locale = intlLocale(i18n.language);
+  const me = useCurrentUser();
   const device = describeUserAgent(session.userAgent);
   const name = device ? t('devices.on', device) : t('devices.unknown');
-  const when = relativeTime(session.lastSeenAt, locale);
-  const signedIn = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
-    new Date(session.createdAt),
-  );
+  const when = relativeTime(session.lastSeenAt, i18n.language);
+  const signedIn = formatDate(localDate(me.timezone, new Date(session.createdAt)), i18n.language);
   const mobile = device?.os === 'iOS' || device?.os === 'Android';
 
   return (

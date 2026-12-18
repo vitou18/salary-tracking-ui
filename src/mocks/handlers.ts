@@ -185,6 +185,83 @@ const authHandlers = [
   http.get(`${API}/me`, () =>
     withUser((user) => HttpResponse.json<Envelope<Me>>({ data: user.me })),
   ),
+
+  // profile.md §2: send only what changes; the schema is strict and the email is not in it.
+  http.patch(`${API}/me`, async ({ request }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    const body = (await request.json()) as Record<string, unknown>;
+    return withUser((user) => {
+      const allowed = ['fullName', 'defaultCurrency', 'language', 'timezone', 'darkMode'];
+      const details: Details = Object.keys(body)
+        .filter((k) => !allowed.includes(k))
+        .map((k) => ({ field: k, issue: 'is not a field you can change' }));
+      const known = Object.keys(body).filter((k) => allowed.includes(k));
+      if (!known.length)
+        details.push({ field: '(body)', issue: 'give at least one field to change' });
+      const { fullName, defaultCurrency, language, timezone, darkMode } = body;
+      if ('fullName' in body && (typeof fullName !== 'string' || !fullName.trim()))
+        details.push({ field: 'fullName', issue: 'must not be empty' });
+      if ('defaultCurrency' in body && defaultCurrency !== 'USD' && defaultCurrency !== 'KHR')
+        details.push({ field: 'defaultCurrency', issue: 'must be USD or KHR' });
+      if ('language' in body && language !== 'en' && language !== 'km')
+        details.push({ field: 'language', issue: 'must be en or km' });
+      if ('darkMode' in body && typeof darkMode !== 'boolean')
+        details.push({ field: 'darkMode', issue: 'must be true or false' });
+      if ('timezone' in body) {
+        let ok = typeof timezone === 'string';
+        try {
+          if (ok) new Intl.DateTimeFormat('en', { timeZone: timezone as string });
+        } catch {
+          ok = false;
+        }
+        if (!ok) details.push({ field: 'timezone', issue: 'must be an IANA time zone name' });
+      }
+      if (details.length) return invalid(details);
+      user.me = {
+        ...user.me,
+        ...(known.includes('fullName') ? { fullName: (fullName as string).trim() } : {}),
+        ...(known.includes('defaultCurrency')
+          ? { defaultCurrency: defaultCurrency as Me['defaultCurrency'] }
+          : {}),
+        ...(known.includes('language') ? { language: language as Me['language'] } : {}),
+        ...(known.includes('timezone') ? { timezone: timezone as string } : {}),
+        ...(known.includes('darkMode') ? { darkMode: darkMode as boolean } : {}),
+      };
+      saveDb();
+      return HttpResponse.json<Envelope<Me>>({ data: user.me });
+    });
+  }),
+
+  // profile.md §4: current password required; every other session is signed out.
+  http.put(`${API}/me/password`, async ({ request }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    const { currentPassword = '', newPassword = '' } = (await request.json()) as {
+      currentPassword?: string;
+      newPassword?: string;
+    };
+    return withUser((user) => {
+      if (currentPassword !== user.password)
+        return apiError(401, 'INVALID_CREDENTIALS', 'That email or password is not right.');
+      const localPart = user.me.email.split('@')[0]!.toLowerCase();
+      const issue =
+        newPassword === currentPassword
+          ? 'must be different from the current password'
+          : (passwordIssue(newPassword) ??
+            (localPart.length >= 3 && newPassword.toLowerCase().includes(localPart)
+              ? 'must not contain your email address'
+              : null));
+      if (issue) return invalid([{ field: 'newPassword', issue }]);
+      const db = getDb();
+      user.password = newPassword;
+      db.sessions = db.sessions.filter(
+        (s) => s.userId !== user.me.id || s.id === db.currentSessionId,
+      );
+      saveDb();
+      return new HttpResponse(null, { status: 204 });
+    });
+  }),
 ];
 
 const incomeHandlers = [

@@ -1,3 +1,5 @@
+import { kmAgo } from '@/lib/khmer';
+import { intlLocale } from '@/lib/month';
 /**
  * "Chrome on Windows" from a User-Agent string. The string is untrusted text from the client
  * (docs/api/auth.md §2): it is only ever matched and rendered as plain text.
@@ -31,11 +33,12 @@ export function describeUserAgent(ua: string | null): { browser: string; os: str
 }
 
 /** "2 days ago" in the UI language. The API's lastSeenAt is only accurate to the hour. */
-export function relativeTime(iso: string, locale: string, now = Date.now()): string | null {
+export function relativeTime(iso: string, language: string, now = Date.now()): string | null {
   const diff = new Date(iso).getTime() - now;
   const hours = Math.round(diff / 3_600_000);
   if (Math.abs(hours) < 1) return null;
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  if (language === 'km') return kmAgo(Math.abs(hours));
+  const rtf = new Intl.RelativeTimeFormat(intlLocale(language), { numeric: 'auto' });
   return Math.abs(hours) < 24
     ? rtf.format(hours, 'hour')
     : rtf.format(Math.round(hours / 24), 'day');
