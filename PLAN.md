@@ -230,7 +230,8 @@ Needs no API, so it starts on day one.
   - [x] **Settings redesign to match docs/design** (found 2026-12-18, owner: do it later): `/settings` becomes the list page from `Settings.png` (profile card with avatar and Edit; MONEY rows with icon, summary and ›; APP rows Currency, Language, Dark mode; ACCOUNT rows Change password and a red Log out). Sub-pages lose the tabs and get the round ‹ back button with the page name as title. Signed-in devices moves behind its own ACCOUNT row. Salary & income drops the extras ("this year and next" line, "This month" tag, row dividers). Desktop uses the same list and sub-pages. _(Done: sub-page titles come from each route's `handle`; Change password and Signed-in devices are their own pages, `/settings/password` and `/settings/devices`.)_
   - [x] The selected currency formatted everywhere ($ 12.50 or ៛ 50,000), never mixed or summed with the other _(checked: every amount goes through `formatMoney` in the one selected currency; the list page's Currency row switches it)_
   - [x] Full Khmer translation; Khmer font check on every screen _(every key has Khmer; every screen screenshotted in Khmer on phone and desktop, no sideways scroll. Chrome and Edge have no Khmer date data, so month, weekday and "days ago" words come from `src/lib/khmer.ts`. See decisions.)_
-- **10.2 Test:** switch language and currency, reload, settings kept
+- **10.2 Test:**
+  - [x] Switch language and currency, reload, settings kept _(`tests/e2e/settings.spec.ts`: Khmer kept after a reload and on other screens, dates included, then English back; KHR kept after a reload and the dashboard shows no dollars; dark mode kept after a reload)_
 
 ### M11 — Release
 
