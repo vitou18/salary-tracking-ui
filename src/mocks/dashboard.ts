@@ -1,34 +1,19 @@
 import { http, HttpResponse } from 'msw';
 import type {
   CategorySpend,
-  Currency,
   Dashboard,
+  DashboardAlert,
   DashboardCurrency,
   Envelope,
   Expense,
 } from '@/api/types';
 import { fromMinor, toMinor } from '@/lib/money';
-import { currentMonth, parseMonth, type MonthKey } from '@/lib/month';
+import { currentMonth, type MonthKey } from '@/lib/month';
 import { getDb, type MockUser, type StoredExpense } from './db';
 import { API, invalid, withUser } from './respond';
+import { CURRENCIES, MONTH_RE, monthSummary } from './summary';
 
-/**
- * docs/api/dashboard.md, as a mock: every figure per currency, in whole minor units, rounded
- * down (§2). Alerts stay empty until M9 adds alert settings.
- */
-
-const MONTH_RE = /^(20\d\d|2100)-(0[1-9]|1[0-2])$/;
-const CURRENCIES: Currency[] = ['USD', 'KHR'];
-
-/** The user's own date, "2026-12-17". */
-function localToday(timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
+/** docs/api/dashboard.md, as a mock, with the alert rules of alerts.md §2. */
 
 /** A stored expense in the API's shape, its category inlined (expenses.md §3). */
 export function expenseView(userId: string, e: StoredExpense): Expense {
@@ -48,72 +33,91 @@ export function expenseView(userId: string, e: StoredExpense): Expense {
 const newestFirst = (a: StoredExpense, b: StoredExpense) => b.spentAt.localeCompare(a.spentAt);
 
 function dashboard(user: MockUser, month: MonthKey): Dashboard {
-  const db = getDb();
-  const id = user.me.id;
-  const today = localToday(user.me.timezone);
-  const thisMonth = currentMonth(user.me.timezone);
-  const { year, month: m } = parseMonth(month);
-  const daysInMonth = new Date(Date.UTC(year, m, 0)).getUTCDate();
-  const isCurrentMonth = month === thisMonth;
-  const daysRemaining = isCurrentMonth
-    ? daysInMonth - Number(today.slice(8)) + 1
-    : month < thisMonth
-      ? 0
-      : daysInMonth;
-
-  const expenses = (db.expenses[id] ?? []).filter((e) => e.localDate.startsWith(`${month}-`));
-  const overrides = (db.monthly[id] ?? []).find((x) => x.month === month)?.amounts ?? [];
-  const defaults = db.income[id]?.defaults ?? [];
-  const incomeOf = (c: Currency) =>
-    overrides.find((a) => a.currency === c)?.amount ??
-    defaults.find((a) => a.currency === c)?.amount ??
-    null;
-  const categories = db.categories[id] ?? [];
+  const s = monthSummary(user, month);
+  const alerts: DashboardAlert[] = [];
 
   // A block appears when there is income in that currency, or spending in it (§4).
   const currencies: DashboardCurrency[] = CURRENCIES.filter(
-    (c) => incomeOf(c) !== null || expenses.some((e) => e.currency === c),
+    (c) => s.incomeOf(c) !== null || s.expenses.some((e) => e.currency === c),
   ).map((currency) => {
-    const mine = expenses.filter((e) => e.currency === currency);
-    const minor = (list: StoredExpense[]) =>
-      list.reduce((n, e) => n + toMinor(e.amount, currency), 0);
-    const spent = minor(mine);
-    const income = incomeOf(currency);
+    const mine = s.expenses.filter((e) => e.currency === currency);
+    const spent = s.sum(mine, currency);
+    const income = s.incomeOf(currency);
     const incomeMinor = income === null ? null : toMinor(income, currency);
     const remaining = incomeMinor === null ? null : incomeMinor - spent;
+    const spentToday = s.isCurrentMonth
+      ? s.sum(
+          mine.filter((e) => e.localDate === s.today),
+          currency,
+        )
+      : 0;
+    const dailyLimit = s.dailyLimitOf(currency);
 
     const byCategory: CategorySpend[] = [...new Set(mine.map((e) => e.categoryId))]
       .map((categoryId) => {
-        const c = categories.find((x) => x.id === categoryId);
-        const amount = minor(mine.filter((e) => e.categoryId === categoryId));
-        const budget = c?.budget?.currency === currency ? c.budget.amount : null;
+        const c = s.category(categoryId);
+        const items = mine.filter((e) => e.categoryId === categoryId);
+        const amount = s.sum(items, currency);
+        const budget = s.budgetOf(categoryId, currency);
         return {
           categoryId,
           name: c?.name ?? '',
           color: c?.color ?? '#64748b',
           amount: fromMinor(amount, currency),
-          count: mine.filter((e) => e.categoryId === categoryId).length,
+          count: items.length,
           budget,
           overBudget: budget !== null && amount > toMinor(budget, currency),
         };
       })
       .sort((a, b) => toMinor(b.amount, currency) - toMinor(a.amount, currency));
 
+    // Alerts: strictly over for the first two, "reached" for the threshold (alerts.md §2).
+    if (s.settings.notifyDailyOver && dailyLimit !== null && spentToday > dailyLimit)
+      alerts.push({
+        code: 'DAILY_OVER',
+        currency,
+        limit: fromMinor(dailyLimit, currency),
+        actual: fromMinor(spentToday, currency),
+        categoryId: null,
+        categoryName: null,
+        thresholdPct: null,
+      });
+    if (s.settings.notifyCategoryOver)
+      for (const b of byCategory.filter((x) => x.overBudget))
+        alerts.push({
+          code: 'CATEGORY_OVER',
+          currency,
+          limit: b.budget!,
+          actual: b.amount,
+          categoryId: b.categoryId,
+          categoryName: b.name,
+          thresholdPct: null,
+        });
+    if (incomeMinor !== null && incomeMinor > 0) {
+      const share = Math.floor((incomeMinor * s.settings.monthlyThresholdPct) / 100);
+      if (spent >= share)
+        alerts.push({
+          code: 'MONTHLY_THRESHOLD',
+          currency,
+          limit: fromMinor(share, currency),
+          actual: fromMinor(spent, currency),
+          categoryId: null,
+          categoryName: null,
+          thresholdPct: s.settings.monthlyThresholdPct,
+        });
+    }
+
     return {
       currency,
       income,
       spent: fromMinor(spent, currency),
       remaining: remaining === null ? null : fromMinor(remaining, currency),
-      spentToday: fromMinor(
-        isCurrentMonth ? minor(mine.filter((e) => e.localDate === today)) : 0,
-        currency,
-      ),
-      dailyLimit:
-        incomeMinor === null ? null : fromMinor(Math.floor(incomeMinor / daysInMonth), currency),
+      spentToday: fromMinor(spentToday, currency),
+      dailyLimit: dailyLimit === null ? null : fromMinor(dailyLimit, currency),
       safePerDay:
-        remaining === null || daysRemaining === 0
+        remaining === null || s.daysRemaining === 0
           ? null
-          : fromMinor(Math.max(0, Math.floor(remaining / daysRemaining)), currency),
+          : fromMinor(Math.max(0, Math.floor(remaining / s.daysRemaining)), currency),
       expenseCount: mine.length,
       byCategory,
     };
@@ -121,22 +125,22 @@ function dashboard(user: MockUser, month: MonthKey): Dashboard {
 
   return {
     month,
-    today,
-    isCurrentMonth,
-    daysInMonth,
-    daysRemaining,
+    today: s.today,
+    isCurrentMonth: s.isCurrentMonth,
+    daysInMonth: s.daysInMonth,
+    daysRemaining: s.daysRemaining,
     currencies,
-    todayItems: isCurrentMonth
-      ? expenses
-          .filter((e) => e.localDate === today)
+    todayItems: s.isCurrentMonth
+      ? s.expenses
+          .filter((e) => e.localDate === s.today)
           .sort(newestFirst)
-          .map((e) => expenseView(id, e))
+          .map((e) => expenseView(user.me.id, e))
       : [],
-    recent: [...expenses]
+    recent: [...s.expenses]
       .sort(newestFirst)
       .slice(0, 10)
-      .map((e) => expenseView(id, e)),
-    alerts: [],
+      .map((e) => expenseView(user.me.id, e)),
+    alerts,
   };
 }
 

@@ -139,6 +139,7 @@ function CategoryLists({
     onSuccess: (c) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.allCategories });
       void queryClient.invalidateQueries({ queryKey: queryKeys.allDashboards });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.allReports });
       onRestored(t('categories.restored', { name: c.name }));
     },
   });

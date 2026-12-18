@@ -16,7 +16,8 @@ const PAGES: [path: string, heading: string, signedIn: boolean][] = [
   ['/settings/profile', 'Settings', true],
   ['/settings/income', 'Settings', true],
   ['/settings/categories', 'Settings', true],
-  ['/?add=spending', 'Dashboard', true],
+  ['/', 'Salary Tracking', true],
+  ['/?add=spending', 'Salary Tracking', true],
 ];
 
 describe('pages: axe', () => {
@@ -24,6 +25,7 @@ describe('pages: axe', () => {
     renderApp(path, { signedIn });
     await screen.findByRole('heading', { level: 1, name: heading });
     if (path === '/settings/profile') await screen.findByText('This device');
+    if (path === '/') await screen.findByRole('button', { name: 'Show as table' });
     if (path === '/?add=spending') await screen.findByRole('radio', { name: /Food/ });
     if (path === '/settings/categories') await screen.findByRole('button', { name: 'Edit Food' });
     if (path === '/settings/income')

@@ -69,6 +69,7 @@ function MonthForm({
   const done = () => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.income });
     void queryClient.invalidateQueries({ queryKey: queryKeys.allDashboards });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.allReports });
     onDone();
   };
 

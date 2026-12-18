@@ -28,6 +28,7 @@ export function DeleteCategoryDialog({
     onSuccess: (result, c) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.allCategories });
       void queryClient.invalidateQueries({ queryKey: queryKeys.allDashboards });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.allReports });
       onDone(
         t(result.outcome === 'archived' ? 'categories.archived' : 'categories.deleted', {
           name: c.name,

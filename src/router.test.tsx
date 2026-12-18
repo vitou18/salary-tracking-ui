@@ -5,7 +5,9 @@ import { renderApp } from '@/test/renderApp';
 describe('router', () => {
   it('shows the app layout with navigation on the dashboard when signed in', async () => {
     renderApp('/', { signedIn: true });
-    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Salary Tracking' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Bottom navigation' })).toBeInTheDocument();
   });

@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { categoryHandlers } from './categories';
 import { dashboardHandlers } from './dashboard';
 import { expenseHandlers } from './expenses';
+import { reportHandlers } from './reports';
 import { API, apiError, csrfFailed, invalid, userAgentOf, withUser, type Details } from './respond';
 import type {
   Envelope,
@@ -17,7 +18,7 @@ import type {
   Session,
 } from '@/api/types';
 import { parseAmountInput } from '@/lib/money';
-import { defaultCategories, getDb, saveDb, startSession } from './db';
+import { defaultAlertSettings, defaultCategories, getDb, saveDb, startSession } from './db';
 
 /**
  * Mock API, written from the docs pack in docs/api/ (status codes, bodies and messages as the
@@ -76,6 +77,7 @@ const authHandlers = [
     db.categories[me.id] = defaultCategories(me.createdAt);
     db.expenses[me.id] = [];
     db.recurring[me.id] = [];
+    db.alertSettings[me.id] = defaultAlertSettings(me.createdAt);
     startSession(me.id, userAgentOf(request));
     return HttpResponse.json<Envelope<Me>>({ data: me }, { status: 201 });
   }),
@@ -341,4 +343,5 @@ export const handlers = [
   ...categoryHandlers,
   ...dashboardHandlers,
   ...expenseHandlers,
+  ...reportHandlers,
 ];

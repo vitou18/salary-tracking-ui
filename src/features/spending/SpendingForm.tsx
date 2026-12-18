@@ -111,6 +111,7 @@ export function SpendingForm({
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.allExpenses });
     void queryClient.invalidateQueries({ queryKey: queryKeys.allDashboards });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.allReports });
     void queryClient.invalidateQueries({ queryKey: queryKeys.allCategories });
   };
 

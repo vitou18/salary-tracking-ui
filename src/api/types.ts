@@ -261,3 +261,56 @@ export interface Dashboard {
   recent: Expense[];
   alerts: DashboardAlert[];
 }
+
+/** docs/api/alerts.md §3: the rules behind the dashboard's alerts. */
+export interface AlertSettings {
+  dailyLimitMode: 'auto' | 'custom';
+  /** Only the currencies that have a custom figure. */
+  dailyLimitCustom: Money[];
+  notifyDailyOver: boolean;
+  notifyCategoryOver: boolean;
+  monthlyThresholdPct: 50 | 80 | 90 | 100;
+  updatedAt: string;
+}
+
+/** docs/api/reports.md §2: one day of the month, empty days included. */
+export interface DaySpend {
+  date: string;
+  amount: Amount;
+  count: number;
+  overLimit: boolean;
+}
+
+/** One category this month beside last month (reports.md §2). */
+export interface CategoryChange {
+  categoryId: string;
+  name: string;
+  color: string;
+  amount: Amount;
+  count: number;
+  previousAmount: Amount;
+  change: Amount;
+  /** Whole per cent; null when last month was zero ("new"). */
+  changePct: number | null;
+  budget: Amount | null;
+  overBudget: boolean;
+}
+
+export interface MonthlyReportCurrency {
+  currency: Currency;
+  income: Amount | null;
+  spent: Amount;
+  previousSpent: Amount;
+  dailyLimit: Amount | null;
+  expenseCount: number;
+  byDay: DaySpend[];
+  byCategory: CategoryChange[];
+}
+
+/** GET /reports/monthly?month=: how did this month go. */
+export interface MonthlyReport {
+  month: string;
+  previousMonth: string;
+  daysInMonth: number;
+  currencies: MonthlyReportCurrency[];
+}

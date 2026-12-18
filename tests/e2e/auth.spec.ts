@@ -32,7 +32,7 @@ test('register, log out, log in again', async ({ page }) => {
 
   // Signed in straight away: no email step (decided 2026-12-14).
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Salary Tracking' })).toBeVisible();
 
   await logOut(page);
   // Signed out for real: the app sends us back to Log in.
@@ -71,7 +71,7 @@ test('an expired session goes back to Log in, then returns', async ({ page }) =>
 test('a reload keeps the user signed in (GET /me on start)', async ({ page }) => {
   await page.goto('/login');
   await logIn(page, DEMO.email, DEMO.password);
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Salary Tracking' })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Salary Tracking' })).toBeVisible();
 });

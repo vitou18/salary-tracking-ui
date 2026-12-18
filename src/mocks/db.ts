@@ -1,4 +1,5 @@
 import type {
+  AlertSettings,
   Category,
   Currency,
   Expense,
@@ -39,6 +40,8 @@ export interface MockDb {
   categories: Record<string, StoredCategory[]>;
   /** user id → expenses, newest last */
   expenses: Record<string, StoredExpense[]>;
+  /** user id → alert settings; a missing row reads as the defaults (alerts.md §3) */
+  alertSettings: Record<string, AlertSettings>;
   /** user id → monthly repeats */
   recurring: Record<string, StoredRecurring[]>;
   /** reset token → user id */
@@ -73,6 +76,18 @@ export function defaultCategories(at: string): StoredCategory[] {
     createdAt: at,
     updatedAt: at,
   }));
+}
+
+/** The row every account starts with (alerts.md §3). */
+export function defaultAlertSettings(at: string): AlertSettings {
+  return {
+    dailyLimitMode: 'auto',
+    dailyLimitCustom: [],
+    notifyDailyOver: true,
+    notifyCategoryOver: true,
+    monthlyThresholdPct: 80,
+    updatedAt: at,
+  };
 }
 
 export const DEMO_PASSWORD = 'correct horse battery staple';
@@ -121,6 +136,7 @@ function seed(): MockDb {
     },
     ...demoSpending(iso(now - 30 * DAY)),
     recurring: { [meFixture.id]: [] },
+    alertSettings: { [meFixture.id]: defaultAlertSettings(iso(now - 30 * DAY)) },
     resetTokens: { [DEMO_RESET_TOKEN]: meFixture.id },
   };
 }

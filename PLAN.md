@@ -201,9 +201,9 @@ Needs no API, so it starts on day one.
 ### M7 — Dashboard
 
 - **7.1 UI:**
-  - [ ] Summary cards (income, spent, remaining, safe per day) in the selected currency, and month picker
-  - [ ] "Where your money goes" bars and daily chart with the limit line
-  - [ ] Overspend banner and recent spending table
+  - [x] Summary cards (income, spent, remaining, safe per day) in the selected currency, and month picker
+  - [x] "Where your money goes" bars and daily chart with the limit line
+  - [x] Overspend banner and recent spending table _(`src/features/dashboard/`; component tests in `dashboard.test.tsx`)_
 - **7.2 Test:** numbers match the demo month from the API; an item saved from Add spending appears there (moved from 6.2)
 
 ### M8 — Reports
@@ -305,6 +305,10 @@ Needs no API, so it starts on day one.
 - **Edit opens from a link, `?expense=<id>`** (`editSpendingSearch` in `src/layouts/navItems.ts`), the same pop-up with the item filled in, plus Delete with a confirm. The lists that link to it come with the dashboard (M7) and reports (M8).
 - **Dates:** today is sent without `spentAt` (the API stamps now); another day is sent as midday in the user's timezone, as the API's repeat job does; moving an item to another day keeps its clock time. Future dates are refused. The live hint shows only for today, from the dashboard's `spentToday` and `dailyLimit` in the chosen currency.
 - **"Repeat every month" logs this item and creates a repeat** on the same day of the month (the 29th–31st become the 28th, the API's limit). The API never back-fills a day that has come, so the first automatic one is next month; the switch says which month. Edit does not manage repeats: there is no Repeats screen in this plan (see open questions).
+- **Dashboard figures come from `GET /dashboard` alone; the daily chart from `/reports/monthly`.** The design has no daily chart, but 7.1 asks for one, and the dashboard response has no day-by-day series (dashboard.md §10 points to the report). Both read the same monthly summary, and the chart sits in its own card, so the one-call rule still holds for every figure in the summary. M8 reuses the chart.
+- **Dashboard layout follows the design:** "Hi, <name> · <day>" over the app name as the page heading, the month picker as a pill (this month and the eleven before it, kept in `?month=`), alert banners, the green "Remaining" card, "Where your money goes", then "Today". Below "Today" sit the daily chart and "Recent spending" (the rest of the month's ten newest), which the design leaves out and 7.1 asks for. On desktop the cards sit in two columns. Every spending row opens the item in the edit pop-up.
+- **Alerts are written by the UI** from the API's codes and figures (dashboard.md §5), one banner each, in the selected currency only. Until M9 builds alert settings, the mock applies the API's default settings (both switches on, warn at 80 %).
+- **No income in the selected currency** shows "Spent this month" with no bar and a "Set income" link; **nothing at all** in that currency shows an empty state with "Set income" and "Add spending" (dashboard.md §4, §8).
 - **No `openapi.json` yet.** The API docs pack is Markdown plus `.http` files. Until the API publishes `openapi.json`, request and response types are written once in `src/api/types.ts` straight from the docs pack, then replaced by generated types.
 
 **Still open**

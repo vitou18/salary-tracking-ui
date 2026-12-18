@@ -111,6 +111,7 @@ function CategoryForm({
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.allCategories });
     void queryClient.invalidateQueries({ queryKey: queryKeys.allDashboards });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.allReports });
   };
 
   const save = useMutation({
