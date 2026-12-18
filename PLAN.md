@@ -220,7 +220,8 @@ Needs no API, so it starts on day one.
 - **9.1 UI:**
   - [x] Settings › Spending alerts: daily limit auto/custom for each currency, switches, threshold pills, preview _(`src/features/settings/alerts/`; component tests in `alerts.test.tsx`; the mock answers `/alert-settings` and `/alerts/current`)_
   - [x] Dashboard banner driven by `/alerts/current` _(kept on `/dashboard`'s `alerts`, which is the same list from the same evaluator: alerts.md §5 says to use one, not both, and the home screen already has it. A test checks the two lists are equal. See decisions.)_
-- **9.2 Test:** each switch on and off changes the banner
+- **9.2 Test:**
+  - [x] Each switch on and off changes the banner _(`tests/e2e/alerts.spec.ts`: each switch off hides its banner on the dashboard, also after a reload, and on brings it back; 50 % adds the threshold banner and 100 % removes it; both switches off leaves no banner)_
 
 ### M10 — Profile & app settings
 
