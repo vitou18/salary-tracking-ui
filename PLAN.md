@@ -196,7 +196,7 @@ Needs no API, so it starts on day one.
   - [x] Add spending pop-up: amount with a USD/KHR switch (default from profile), name, category chips (with "Manage" link), date, paid with, note, repeat monthly
   - [x] Live hint: "today after this: $41.00 of $11.29 limit"
   - [x] Edit and delete an item _(`src/features/spending/`; opens from `?add=spending` or `?expense=<id>` on any page; component tests in `spending.test.tsx`)_
-- **6.2 Test:** validation messages; item appears on dashboard and report after save
+- **6.2 Test:** validation messages; item appears on dashboard and report after save ✅ _(Playwright, `tests/e2e/spending.spec.ts`, desktop and phone: the messages; a saved item counts in this month's category figures, survives a reload, edits and deletes. On the dashboard and report screens it is checked in 7.2 and 8.2)_
 
 ### M7 — Dashboard
 
@@ -204,7 +204,7 @@ Needs no API, so it starts on day one.
   - [ ] Summary cards (income, spent, remaining, safe per day) in the selected currency, and month picker
   - [ ] "Where your money goes" bars and daily chart with the limit line
   - [ ] Overspend banner and recent spending table
-- **7.2 Test:** numbers match the demo month from the API
+- **7.2 Test:** numbers match the demo month from the API; an item saved from Add spending appears there (moved from 6.2)
 
 ### M8 — Reports
 
@@ -213,7 +213,7 @@ Needs no API, so it starts on day one.
   - [ ] By-category table (clicking filters the list) and past 6 months
   - [ ] Spending list: search by name, category filters, grouped by day, pagination
   - [ ] Export button (downloads the CSV)
-- **8.2 Test:** search "coffee"; filter + totals agree; export downloads; an archived category still names its spending in last month's report (moved from 5.2)
+- **8.2 Test:** search "coffee"; filter + totals agree; export downloads; an archived category still names its spending in last month's report (moved from 5.2); an item saved from Add spending appears in the report (moved from 6.2)
 
 ### M9 — Spending alerts
 
