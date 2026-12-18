@@ -11,7 +11,8 @@
     "report": "Report",
     "settings": "Settings",
     "addSpending": "Add spending",
-    "bottom": "Bottom navigation"
+    "bottom": "Bottom navigation",
+    "skip": "Skip to content"
   },
   "pages": {
     "login": "Log in",

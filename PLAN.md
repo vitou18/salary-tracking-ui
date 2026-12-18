@@ -235,10 +235,11 @@ Needs no API, so it starts on day one.
 
 ### M11 — Release
 
-- [ ] Accessibility pass: keyboard, focus, labels, contrast (4.5:1)
-- [ ] Performance: code-split routes, Lighthouse check on dashboard and reports
-- [ ] Playwright full flow on the Pages preview against staging API
-- [ ] User acceptance test, fix list, production release v1.0
+- [x] Accessibility pass: keyboard, focus, labels, contrast (4.5:1) _(`tests/e2e/a11y.spec.ts`: axe with WCAG 2.1 AA rules and colour contrast in a real browser on every screen, light, dark and Khmer, phone and desktop; skip link, pop-ups by keyboard with focus returned, every Settings control reachable with Tab and showing a focus ring. Fixed: Remaining card labels 4.41:1 → 4.76:1, unselected Segmented option 4.39:1 → 5.32:1, a "Skip to content" link added)_
+- [x] Performance: code-split routes _(every page loads on first visit, the Add spending form when the pop-up opens, libraries in four long-lived files: react, data, forms, i18n. Before: one 716 kB file, 230 kB compressed. Now the dashboard starts with 173 kB compressed, reports 176 kB, Log in 206 kB; each page adds 2–8 kB)_
+- [ ] Performance: Lighthouse check on dashboard and reports _(needs the real API: with the mock API a service worker answers and the network slowdown does not apply. Measured so far, production build, Pixel 7, 4× CPU slowdown, slow 4G, empty cache: Log in first paint 1.4 s, largest paint 2.1 s, blocking time 0 ms. To do on the Pages preview once staging is up.)_
+- [ ] Playwright full flow on the Pages preview against staging API _(ready: `E2E_BASE_URL=<preview URL> pnpm test:e2e`. Needs a staging account matching the demo (sok@example.com with the demo month's data), because the tests check the demo's figures; `auth.spec.ts` "expired session" uses the mock's `expireSession` and must be skipped there.)_
+- [ ] User acceptance test, fix list, production release v1.0 _(owner)_
 
 ## 8. Delivery order (UI track)
 

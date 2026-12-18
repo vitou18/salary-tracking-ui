@@ -252,7 +252,7 @@ function Summary({
 
   return (
     <Card tone="primary">
-      <p className="text-body text-on-primary/85">
+      <p className="text-body text-on-primary/90">
         {remaining === null
           ? data.isCurrentMonth
             ? t('dashboard.spentThisMonth')
@@ -275,11 +275,11 @@ function Summary({
       )}
       <dl className="mt-4 flex justify-between gap-3 text-body">
         <div>
-          <dt className="text-on-primary/85">{t('dashboard.income')}</dt>
+          <dt className="text-on-primary/90">{t('dashboard.income')}</dt>
           <dd className="num font-semibold">{income === null ? '—' : formatMoney(income, c)}</dd>
         </div>
         <div>
-          <dt className="text-on-primary/85">{t('dashboard.spent')}</dt>
+          <dt className="text-on-primary/90">{t('dashboard.spent')}</dt>
           <dd className="num font-semibold">
             {pct === null
               ? formatMoney(block.spent, c)
@@ -287,14 +287,14 @@ function Summary({
           </dd>
         </div>
         <div className="text-right">
-          <dt className="text-on-primary/85">{t('dashboard.safePerDay')}</dt>
+          <dt className="text-on-primary/90">{t('dashboard.safePerDay')}</dt>
           <dd className="num font-semibold">
             {block.safePerDay === null ? '—' : formatMoney(block.safePerDay, c)}
           </dd>
         </div>
       </dl>
       {income === null && (
-        <p className="mt-4 text-body text-on-primary/85">
+        <p className="mt-4 text-body text-on-primary/90">
           {t('dashboard.noIncome', { currency: c, month: monthName })}{' '}
           <Link to="/settings/income" className="font-semibold underline underline-offset-4">
             {t('dashboard.setIncome')}

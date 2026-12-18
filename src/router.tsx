@@ -1,23 +1,44 @@
+import { lazy, type ComponentType } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router-dom';
-import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { RedirectIfAuthed, RequireAuth } from '@/features/auth/guards';
-import { LoginPage } from '@/features/auth/LoginPage';
-import { RegisterPage } from '@/features/auth/RegisterPage';
-import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
-import { IncomePage } from '@/features/settings/income/IncomePage';
-import { CategoriesPage } from '@/features/settings/categories/CategoriesPage';
-import { DevicesPage } from '@/features/settings/profile/DevicesPage';
-import { PasswordPage } from '@/features/settings/profile/PasswordPage';
-import { ProfilePage } from '@/features/settings/profile/ProfilePage';
-import { SettingsHome } from '@/features/settings/SettingsHome';
 import { settingsHandle } from '@/features/settings/settingsRoutes';
 import { SettingsLayout } from '@/features/settings/SettingsLayout';
 import { AppLayout } from '@/layouts/AppLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
+// Kept in the main bundle: it is tiny and sits outside the layouts' loading fallback.
 import { NotFoundPage } from '@/pages/NotFoundPage';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
-import { ReportsPage } from '@/features/reports/ReportsPage';
-import { AlertsPage } from '@/features/settings/alerts/AlertsPage';
+
+/**
+ * Every page is its own file, fetched on first visit (M11 performance): Log in does not
+ * download the dashboard, and a release only changes the pages that changed. The layouts stay
+ * in the main bundle and show a skeleton while a page loads (PageOutlet).
+ */
+function page<M>(load: () => Promise<M>, name: keyof M) {
+  return lazy(() => load().then((m) => ({ default: m[name] as ComponentType })));
+}
+
+const ForgotPasswordPage = page(
+  () => import('@/features/auth/ForgotPasswordPage'),
+  'ForgotPasswordPage',
+);
+const LoginPage = page(() => import('@/features/auth/LoginPage'), 'LoginPage');
+const RegisterPage = page(() => import('@/features/auth/RegisterPage'), 'RegisterPage');
+const ResetPasswordPage = page(
+  () => import('@/features/auth/ResetPasswordPage'),
+  'ResetPasswordPage',
+);
+const IncomePage = page(() => import('@/features/settings/income/IncomePage'), 'IncomePage');
+const CategoriesPage = page(
+  () => import('@/features/settings/categories/CategoriesPage'),
+  'CategoriesPage',
+);
+const DevicesPage = page(() => import('@/features/settings/profile/DevicesPage'), 'DevicesPage');
+const PasswordPage = page(() => import('@/features/settings/profile/PasswordPage'), 'PasswordPage');
+const ProfilePage = page(() => import('@/features/settings/profile/ProfilePage'), 'ProfilePage');
+const SettingsHome = page(() => import('@/features/settings/SettingsHome'), 'SettingsHome');
+const DashboardPage = page(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
+const ReportsPage = page(() => import('@/features/reports/ReportsPage'), 'ReportsPage');
+const AlertsPage = page(() => import('@/features/settings/alerts/AlertsPage'), 'AlertsPage');
 
 /** PLAN.md §6. */
 export const routes: RouteObject[] = [

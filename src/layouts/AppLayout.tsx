@@ -1,6 +1,7 @@
+import { PageOutlet } from '@/layouts/PageOutlet';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { buttonClasses, Icon, type IconName } from '@/components/ui';
 import { SpendingModalHost } from '@/features/spending/SpendingModal';
 import { BrandMark } from './BrandMark';
@@ -17,6 +18,13 @@ export function AppLayout() {
 
   return (
     <div className="min-h-dvh lg:flex">
+      {/* First stop for the keyboard: past the navigation to the page (WCAG 2.4.1). */}
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-control bg-primary px-4 py-3 text-body font-semibold text-on-primary focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        {t('nav.skip')}
+      </a>
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-surface px-4 py-6 lg:flex">
         <Link to="/" className="mb-8 flex items-center gap-3 rounded-control px-2">
           <BrandMark size="sm" />
@@ -52,8 +60,12 @@ export function AppLayout() {
           </Link>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-5 pb-28 pt-6 lg:px-8 lg:pb-10 lg:pt-8">
-          <Outlet />
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto outline-none w-full max-w-5xl flex-1 px-5 pb-28 pt-6 lg:px-8 lg:pb-10 lg:pt-8"
+        >
+          <PageOutlet />
         </main>
       </div>
 

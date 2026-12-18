@@ -27,6 +27,26 @@ describe.each(['light', 'dark'] as const)('%s mode tokens', (mode) => {
     expect(contrastRatio(c[text], c[background])).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('faded text reaches 4.5:1: Remaining card labels, unselected Segmented options', () => {
+    // Found by the M11 browser check: at 85 % the light labels were 4.41:1.
+    const blend = (fg: string, bg: string, alpha: number) =>
+      '#' +
+      [1, 3, 5]
+        .map((i) =>
+          Math.round(
+            parseInt(fg.slice(i, i + 2), 16) * alpha +
+              parseInt(bg.slice(i, i + 2), 16) * (1 - alpha),
+          )
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('');
+    const label = blend(c['on-primary'], c.primary, 0.9);
+    expect(contrastRatio(label, c.primary)).toBeGreaterThanOrEqual(4.5);
+    // Unselected option of a Segmented control: ink at 65 % on the subtle track (muted was 4.39:1).
+    expect(contrastRatio(blend(c.ink, c.subtle, 0.65), c.subtle)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('focus ring (primary) reaches 3:1 against the page', () => {
     expect(contrastRatio(c.primary, c.page)).toBeGreaterThanOrEqual(3);
   });

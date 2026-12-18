@@ -1,12 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { ApiError } from '@/api/errors';
 import { ErrorState, Loading, Modal, SkeletonText } from '@/components/ui';
 import { queryKeys } from '@/lib/queryKeys';
 import { getExpense } from './api';
-import { SpendingForm } from './SpendingForm';
+
+/**
+ * The form and its validation libraries load when the pop-up first opens (M11 performance), so
+ * the dashboard and every other page start without them.
+ */
+const SpendingForm = lazy(() =>
+  import('./SpendingForm').then((m) => ({ default: m.SpendingForm })),
+);
+
+const formFallback = (
+  <Loading>
+    <SkeletonText lines={6} />
+  </Loading>
+);
 
 /**
  * The Add / Edit spending pop-up, on any signed-in page. `?add=spending` opens it empty;
@@ -46,11 +59,13 @@ export function SpendingModalHost() {
         onClose={() => close()}
         title={editId ? t('spending.editTitle') : t('spending.addTitle')}
       >
-        {editId ? (
-          <EditSpending key={editId} id={editId} onDone={close} />
-        ) : (
-          adding && <SpendingForm expense={null} onDone={close} />
-        )}
+        <Suspense fallback={formFallback}>
+          {editId ? (
+            <EditSpending key={editId} id={editId} onDone={close} />
+          ) : (
+            adding && <SpendingForm expense={null} onDone={close} />
+          )}
+        </Suspense>
       </Modal>
       <p
         role="status"

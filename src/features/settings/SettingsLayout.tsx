@@ -1,5 +1,6 @@
+import { PageOutlet } from '@/layouts/PageOutlet';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet, useMatches } from 'react-router-dom';
+import { Link, useMatches } from 'react-router-dom';
 import { Icon } from '@/components/ui';
 import type { SettingsTitle } from './settingsRoutes';
 
@@ -15,7 +16,7 @@ export function SettingsLayout() {
     .reverse()
     .find(Boolean);
 
-  if (!title) return <Outlet />;
+  if (!title) return <PageOutlet />;
   return (
     <div className="max-w-2xl">
       <div className="mb-3 flex items-center gap-4">
@@ -29,7 +30,7 @@ export function SettingsLayout() {
         </Link>
         <h1 className="min-w-0 text-h1 text-ink">{t(title)}</h1>
       </div>
-      <Outlet />
+      <PageOutlet />
     </div>
   );
 }
