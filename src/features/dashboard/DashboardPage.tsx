@@ -84,19 +84,20 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-section">
-      <header className="space-y-4">
+      <header className="space-y-4 lg:space-y-0">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            {/* On a desktop the sidebar carries the logo. */}
+            {/* On a desktop the sidebar already shows the logo and the name, so the heading is
+                only there for screen readers. */}
             <BrandMark size="sm" className="lg:hidden" />
-            <h1 className="truncate text-h1 text-ink">{t('app.name')}</h1>
+            <h1 className="truncate text-h1 text-ink lg:sr-only">{t('app.name')}</h1>
           </div>
           <Link
             to="/settings/profile"
-            aria-label={t('pages.settingsProfile')}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary text-body font-semibold text-on-primary lg:hidden"
           >
-            {initials(me.fullName)}
+            <span aria-hidden="true">{initials(me.fullName)}</span>
+            <span className="sr-only">{t('pages.settingsProfile')}</span>
           </Link>
         </div>
         <div className="flex items-end justify-between gap-3">

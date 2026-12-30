@@ -2,14 +2,14 @@ import { PageOutlet } from '@/layouts/PageOutlet';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { buttonClasses, Icon, type IconName } from '@/components/ui';
+import { Icon, type IconName } from '@/components/ui';
 import { SpendingModalHost } from '@/features/spending/SpendingModal';
 import { BrandMark } from './BrandMark';
 import { ADD_SPENDING_SEARCH, NAV_ITEMS } from './navItems';
 
 /**
- * Signed-in pages. Desktop (lg+): sidebar and top bar. Phone: bottom bar with the round
- * Add spending button in the middle, as in the Dashboard and Settings designs.
+ * Signed-in pages. Desktop (lg+): sidebar, and a round Add spending button fixed at the bottom
+ * right. Phone: bottom bar with the same round button in the middle.
  */
 export function AppLayout() {
   const { t } = useTranslation();
@@ -48,20 +48,23 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
+        {/* Add spending floats at the bottom right, in reach wherever the page is scrolled. It's
+            inside the sidebar so it belongs to a landmark; `fixed` takes it out of the sidebar's box. */}
+        <Link
+          to={addSpending}
+          aria-label={t('nav.addSpending')}
+          title={t('nav.addSpending')}
+          className="fixed bottom-8 right-8 z-20 hidden h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-fab transition-colors hover:bg-primary-active lg:inline-flex"
+        >
+          <Icon name="plus" size={28} />
+        </Link>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 hidden h-16 items-center justify-end border-b border-border bg-surface/90 px-8 backdrop-blur lg:flex">
-          <Link to={addSpending} className={buttonClasses()}>
-            <Icon name="plus" />
-            {t('nav.addSpending')}
-          </Link>
-        </header>
-
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto outline-none w-full max-w-5xl flex-1 px-5 pb-28 pt-6 lg:px-8 lg:pb-10 lg:pt-8"
+          className="mx-auto outline-none w-full max-w-5xl flex-1 px-5 pb-28 pt-6 lg:px-8 lg:pb-28 lg:pt-8"
         >
           <PageOutlet />
         </main>
