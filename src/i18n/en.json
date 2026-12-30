@@ -268,11 +268,7 @@
     "iconReplace": "Replace image",
     "iconRemove": "Remove image",
     "iconUploading": "Uploading…",
-    "iconOf": "Icon for {{name}}",
-    "iconTooLarge": "That image is larger than 2 MB.",
-    "iconWrongType": "Use a PNG, JPEG, WebP, AVIF, GIF or SVG image.",
-    "iconFailed": "That image could not be uploaded. Try again.",
-    "iconNotConfigured": "Image uploads are not set up for this site yet."
+    "iconOf": "Icon for {{name}}"
   },
   "spending": {
     "addTitle": "Add spending",
@@ -442,7 +438,13 @@
     "email": "Email",
     "emailFixed": "Your email can't be changed: it is how you log in and reset your password.",
     "save": "Save profile",
-    "saved": "Saved"
+    "saved": "Saved",
+    "avatar": "Profile picture",
+    "avatarHint": "A PNG, JPEG, WebP, AVIF, GIF or SVG, up to 2 MB.",
+    "avatarChoose": "Choose picture",
+    "avatarReplace": "Replace picture",
+    "avatarRemove": "Remove picture",
+    "avatarUploading": "Uploading…"
   },
   "password": {
     "subtitle": "Enter your current password, then the new one.",
@@ -453,5 +455,11 @@
     "submit": "Change password",
     "changed": "Password changed",
     "othersSignedOut": "You are still logged in here. Every other device was logged out."
+  },
+  "uploads": {
+    "tooLarge": "That image is larger than 2 MB.",
+    "wrongType": "Use a PNG, JPEG, WebP, AVIF, GIF or SVG image.",
+    "failed": "That image could not be uploaded. Try again.",
+    "notConfigured": "Image uploads are not set up for this site yet."
   }
 }

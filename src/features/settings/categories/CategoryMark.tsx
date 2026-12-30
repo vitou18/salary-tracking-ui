@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cn } from '@/lib/cn';
-import { iconSrc } from './uploads';
+import { uploadedSrc } from '@/lib/uploads';
 
 const SIZE = {
   /** In a chip or a tile, before the name. */
@@ -34,7 +34,7 @@ export function CategoryMark({
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const src = failed ? null : iconSrc(icon);
+  const src = failed ? null : uploadedSrc(icon);
   if (src)
     return (
       <img

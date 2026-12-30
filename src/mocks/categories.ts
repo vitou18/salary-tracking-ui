@@ -11,12 +11,8 @@ import type {
 import { parseAmountInput } from '@/lib/money';
 import { CATEGORY_COLORS } from '@/styles/tokens';
 import { getDb, saveDb, type StoredCategory } from './db';
+import { imageFilename } from './imageName';
 
-/** Where the API composes `iconUrl` from (docs/api/categories.md §4). */
-const UPLOADS = 'https://uploads.vitou.site/files/uploads';
-
-/** The API's rule for a category icon filename -- no slashes, and no '..'. */
-const ICON = /^[A-Za-z0-9][A-Za-z0-9._-]{0,122}[.](png|jpe?g|webp|avif|gif|svg)$/i;
 import { API, apiError, csrfFailed, invalid, withUser, type Details } from './respond';
 
 /** docs/api/categories.md, as a mock. */
@@ -29,7 +25,6 @@ function withCounts(userId: string, c: StoredCategory): Category {
   const db = getDb();
   return {
     ...c,
-    iconUrl: c.icon ? `${UPLOADS}/${c.icon}` : null,
     expenseCount: (db.expenses[userId] ?? []).filter((e) => e.categoryId === c.id).length,
     recurringCount: (db.recurring[userId] ?? []).filter((r) => r.categoryId === c.id).length,
   };
@@ -63,20 +58,9 @@ function check(
   if (body.icon !== undefined) {
     if (body.icon === null) out.icon = null;
     else {
-      // A full URL on the upload service is reduced to the filename, as the API does; any other
-      // URL is refused, because a caller-chosen one ends up in <img src>.
-      let name = String(body.icon).trim();
-      if (/^[a-z][a-z0-9+.-]*:/i.test(name)) {
-        name = name.startsWith(`${UPLOADS}/`) ? name.slice(UPLOADS.length + 1) : '';
-      }
-      name = name.split(/[?#]/)[0] ?? '';
-      if (!ICON.test(name) || name.includes('..')) {
-        details.push({
-          field: 'icon',
-          issue:
-            'must be a filename with no slashes and one of these extensions: png, jpg, jpeg, webp, avif, gif, svg',
-        });
-      } else out.icon = name;
+      const result = imageFilename(body.icon);
+      if ('issue' in result) details.push({ field: 'icon', issue: result.issue });
+      else out.icon = result.name;
     }
   }
   if (body.budget !== undefined) {

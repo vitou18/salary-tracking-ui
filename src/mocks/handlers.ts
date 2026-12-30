@@ -5,6 +5,7 @@ import { dashboardHandlers } from './dashboard';
 import { expenseHandlers } from './expenses';
 import { reportHandlers } from './reports';
 import { uploadHandlers } from './uploads';
+import { imageFilename } from './imageName';
 import { API, apiError, csrfFailed, invalid, userAgentOf, withUser, type Details } from './respond';
 import type {
   Envelope,
@@ -71,6 +72,7 @@ const authHandlers = [
       language: body.language ?? 'en',
       timezone: body.timezone ?? 'Asia/Phnom_Penh',
       darkMode: false,
+      avatar: null,
       createdAt: new Date().toISOString(),
     };
     db.users.push({ me, password: body.password });
@@ -193,7 +195,7 @@ const authHandlers = [
     if (denied) return denied;
     const body = (await request.json()) as Record<string, unknown>;
     return withUser((user) => {
-      const allowed = ['fullName', 'defaultCurrency', 'language', 'timezone', 'darkMode'];
+      const allowed = ['fullName', 'defaultCurrency', 'language', 'timezone', 'darkMode', 'avatar'];
       const details: Details = Object.keys(body)
         .filter((k) => !allowed.includes(k))
         .map((k) => ({ field: k, issue: 'is not a field you can change' }));
@@ -218,6 +220,13 @@ const authHandlers = [
         }
         if (!ok) details.push({ field: 'timezone', issue: 'must be an IANA time zone name' });
       }
+      // Same rule as a category icon -- a bare filename, never a URL (profile.md §2).
+      let avatar: string | null = null;
+      if ('avatar' in body && body.avatar !== null) {
+        const result = imageFilename(body.avatar);
+        if ('issue' in result) details.push({ field: 'avatar', issue: result.issue });
+        else avatar = result.name;
+      }
       if (details.length) return invalid(details);
       user.me = {
         ...user.me,
@@ -228,6 +237,7 @@ const authHandlers = [
         ...(known.includes('language') ? { language: language as Me['language'] } : {}),
         ...(known.includes('timezone') ? { timezone: timezone as string } : {}),
         ...(known.includes('darkMode') ? { darkMode: darkMode as boolean } : {}),
+        ...(known.includes('avatar') ? { avatar } : {}),
       };
       saveDb();
       return HttpResponse.json<Envelope<Me>>({ data: user.me });

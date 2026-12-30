@@ -7,8 +7,12 @@ export async function getMe(): Promise<Me> {
   return res.data.data;
 }
 
+/**
+ * Only the fields that change. `avatar: null` removes the picture; leaving it out leaves it
+ * alone, so a rename cannot lose it (profile.md §2).
+ */
 export type MePatch = Partial<
-  Pick<Me, 'fullName' | 'defaultCurrency' | 'language' | 'timezone' | 'darkMode'>
+  Pick<Me, 'fullName' | 'defaultCurrency' | 'language' | 'timezone' | 'darkMode' | 'avatar'>
 >;
 
 /** profile.md §2: only what changes; the answer is the whole profile. */

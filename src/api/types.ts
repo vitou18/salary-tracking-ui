@@ -45,6 +45,12 @@ export interface Me {
   language: Language;
   timezone: string;
   darkMode: boolean;
+  /**
+   * The profile picture as a bare filename, or null (docs/api/profile.md §2). The API returns
+   * no URL for it -- it does not know where the files live. Use `uploadedSrc()` from
+   * @/lib/uploads, which points at this app's own /uploads proxy (worker/uploadsProxy.ts).
+   */
+  avatar: string | null;
   createdAt: string;
 }
 
@@ -126,14 +132,11 @@ export interface Category {
   /**
    * The uploaded icon as a bare filename, or null (§4). Null for the six defaults and for any
    * category nobody has set one on; the colour swatch is the fallback.
+   *
+   * The API returns no URL for it, by design. Use `uploadedSrc()` from @/lib/uploads, which
+   * points at this app's own /uploads proxy (worker/uploadsProxy.ts).
    */
   icon: string | null;
-  /**
-   * The API's own absolute URL for the icon. **Not what to put in `<img src>`**: reading it
-   * needs the file service's token. Use `iconSrc()` from the categories feature, which points
-   * at this app's own /uploads proxy instead (worker/uploadsProxy.ts).
-   */
-  iconUrl: string | null;
   /** Monthly, in its own currency; null = no budget (§6). */
   budget: Money | null;
   sortOrder: number;

@@ -9,5 +9,6 @@ export const meFixture: Me = {
   language: 'en',
   timezone: 'Asia/Phnom_Penh',
   darkMode: false,
+  avatar: null,
   createdAt: '2026-12-17T09:54:59.762Z',
 };

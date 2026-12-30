@@ -11,6 +11,7 @@ import { LANGUAGES } from '@/i18n';
 import { cn } from '@/lib/cn';
 import { formErrorMessage } from '@/lib/formErrors';
 import { initials } from '@/lib/initials';
+import { uploadedSrc } from '@/lib/uploads';
 import { CURRENCY_SIGN, formatMoney } from '@/lib/money';
 import { ordinalDay } from '@/lib/month';
 import { queryKeys } from '@/lib/queryKeys';
@@ -25,6 +26,7 @@ const CURRENCIES: Currency[] = ['USD', 'KHR'];
 export function SettingsHome() {
   const { t } = useTranslation();
   const me = useCurrentUser();
+  const avatarSrc = uploadedSrc(me.avatar);
   const logout = useLogout();
   const update = useUpdateMe();
 
@@ -36,12 +38,20 @@ export function SettingsHome() {
         aria-label={t('settings.profile')}
         className="flex items-center gap-4 rounded-card border border-border bg-surface p-card"
       >
-        <span
-          aria-hidden="true"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill bg-primary text-[20px] font-semibold text-on-primary"
-        >
-          {initials(me.fullName)}
-        </span>
+        {avatarSrc ? (
+          <img
+            src={avatarSrc}
+            alt=""
+            className="h-14 w-14 shrink-0 rounded-pill bg-subtle object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill bg-primary text-[20px] font-semibold text-on-primary"
+          >
+            {initials(me.fullName)}
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <p className="truncate text-[18px] font-semibold text-ink">{me.fullName}</p>
           <p className="truncate text-body text-muted">{me.email}</p>

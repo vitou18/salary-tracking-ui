@@ -48,8 +48,8 @@ export interface MockDb {
   resetTokens: Record<string, string>;
 }
 
-/** `iconUrl` is composed when read, as the API composes it. */
-export type StoredCategory = Omit<Category, 'expenseCount' | 'recurringCount' | 'iconUrl'>;
+/** The counts are worked out when read, as the API works them out. */
+export type StoredCategory = Omit<Category, 'expenseCount' | 'recurringCount'>;
 export type StoredExpense = Omit<Expense, 'category'> & { categoryId: string };
 export type StoredRecurring = Omit<RecurringExpense, 'category' | 'nextRunOn'> & {
   categoryId: string;

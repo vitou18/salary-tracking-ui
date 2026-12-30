@@ -22,7 +22,7 @@ import { listCategories, reorderCategories, updateCategory } from './api';
 import { CategoryFormModal, type CategoryEdit } from './CategoryFormModal';
 import { DeleteCategoryDialog } from './DeleteCategoryDialog';
 import { SortableCategories, SortableRow } from './SortableCategories';
-import { iconSrc } from './uploads';
+import { uploadedSrc } from '@/lib/uploads';
 
 /**
  * Settings › Categories (design: "Settings › Categories"). Spending comes from this month's
@@ -301,7 +301,7 @@ function CategoryLists({
  * that one points at the file service, which answers 401 without a token.
  */
 function Swatch({ category, faded }: { category: Category; faded?: boolean }) {
-  const src = iconSrc(category.icon);
+  const src = uploadedSrc(category.icon);
   const className = cn('size-11 shrink-0 rounded-control', faded && 'opacity-50');
 
   return src ? (
