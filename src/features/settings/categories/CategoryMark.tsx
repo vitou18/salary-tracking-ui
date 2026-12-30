@@ -42,7 +42,7 @@ export function CategoryMark({
         alt=""
         loading="lazy"
         onError={() => setFailed(true)}
-        className={cn('shrink-0 bg-subtle object-cover', SIZE[size], className)}
+        className={cn('shrink-0 object-cover', SIZE[size], className)}
       />
     );
   return (

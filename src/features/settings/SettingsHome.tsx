@@ -39,11 +39,7 @@ export function SettingsHome() {
         className="flex items-center gap-4 rounded-card border border-border bg-surface p-card"
       >
         {avatarSrc ? (
-          <img
-            src={avatarSrc}
-            alt=""
-            className="h-14 w-14 shrink-0 rounded-pill bg-subtle object-cover"
-          />
+          <img src={avatarSrc} alt="" className="h-14 w-14 shrink-0 rounded-pill object-cover" />
         ) : (
           <span
             aria-hidden="true"

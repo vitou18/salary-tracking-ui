@@ -32,7 +32,7 @@ export function ProfileAvatar({
           alt=""
           aria-hidden="true"
           onError={() => setFailed(src)}
-          className="h-9 w-9 rounded-pill bg-subtle object-cover ring-2 ring-primary"
+          className="h-9 w-9 rounded-pill object-cover ring-2 ring-primary"
         />
       ) : (
         <span

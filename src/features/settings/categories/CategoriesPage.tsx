@@ -305,7 +305,7 @@ function Swatch({ category, faded }: { category: Category; faded?: boolean }) {
   const className = cn('size-11 shrink-0 rounded-control', faded && 'opacity-50');
 
   return src ? (
-    <img src={src} alt="" loading="lazy" className={cn(className, 'bg-subtle object-cover')} />
+    <img src={src} alt="" loading="lazy" className={cn(className, 'object-cover')} />
   ) : (
     <span aria-hidden="true" style={{ backgroundColor: category.color }} className={className} />
   );

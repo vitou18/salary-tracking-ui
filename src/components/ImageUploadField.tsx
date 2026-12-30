@@ -88,7 +88,7 @@ export function ImageUploadField({
 
       <div className="flex items-center gap-4">
         {src ? (
-          <img src={src} alt="" className={cn('size-14 shrink-0 bg-subtle object-cover', shape)} />
+          <img src={src} alt="" className={cn('size-14 shrink-0 object-cover', shape)} />
         ) : (
           placeholder
         )}
