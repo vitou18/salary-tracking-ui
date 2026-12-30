@@ -1,11 +1,13 @@
 import { PageOutlet } from '@/layouts/PageOutlet';
 import clsx from 'clsx';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from '@/components/ui';
 import { useCurrentUser } from '@/features/auth/session';
 import { SpendingModalHost } from '@/features/spending/SpendingModal';
 import { initials } from '@/lib/initials';
+import { uploadedSrc } from '@/lib/uploads';
 import { BrandMark } from './BrandMark';
 import { ADD_SPENDING_SEARCH, NAV_ITEMS } from './navItems';
 
@@ -70,19 +72,15 @@ export function AppLayout() {
           <div className="flex h-14 items-center justify-between gap-3 pl-5 pr-3">
             <Link to="/" className="flex min-w-0 items-center gap-2.5 rounded-control">
               <BrandMark size="sm" />
-              <span className="truncate text-h2 text-ink">{t('app.name')}</span>
+              {/* Logo only: the name is for screen readers, so the link still says where it goes. */}
+              <span className="sr-only">{t('app.name')}</span>
             </Link>
             {/* 44 px to tap, 36 px to see. */}
             <Link
               to="/settings/profile"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill"
             >
-              <span
-                aria-hidden="true"
-                className="flex h-9 w-9 items-center justify-center rounded-pill bg-primary text-label font-semibold text-on-primary"
-              >
-                {initials(me.fullName)}
-              </span>
+              <Avatar name={me.fullName} avatar={me.avatar} />
               <span className="sr-only">{t('pages.settingsProfile')}</span>
             </Link>
           </div>
@@ -148,5 +146,30 @@ function BottomNavLink({
       <Icon name={icon} size={24} />
       {label}
     </NavLink>
+  );
+}
+
+/** Your profile picture, or your initials when there is none or it fails to load. */
+function Avatar({ name, avatar }: { name: string; avatar: string | null }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const src = uploadedSrc(avatar);
+  if (src && failed !== src) {
+    return (
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        onError={() => setFailed(src)}
+        className="h-9 w-9 rounded-pill bg-subtle object-cover ring-2 ring-primary"
+      />
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-9 w-9 items-center justify-center rounded-pill bg-primary text-label font-semibold text-on-primary"
+    >
+      {initials(name)}
+    </span>
   );
 }

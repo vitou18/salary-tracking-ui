@@ -101,4 +101,19 @@ describe('Settings › Profile › picture', () => {
     const img = await screen.findByRole('presentation');
     expect(img).toHaveAttribute('src', '/uploads/face.png');
   });
+
+  it('shows the picture in the phone app bar, and the initials when there is none', async () => {
+    me().avatar = 'face.png';
+    const { unmount } = renderApp('/', { signedIn: true });
+
+    const link = await screen.findByRole('link', { name: 'Profile' });
+    expect(link.querySelector('img')).toHaveAttribute('src', '/uploads/face.png');
+    unmount();
+
+    me().avatar = null;
+    renderApp('/', { signedIn: true });
+    const plain = await screen.findByRole('link', { name: 'Profile' });
+    expect(plain.querySelector('img')).toBeNull();
+    expect(plain).toHaveTextContent(/^[A-Z]{1,2}Profile$/);
+  });
 });
