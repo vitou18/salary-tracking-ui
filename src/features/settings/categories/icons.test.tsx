@@ -60,6 +60,33 @@ describe('Settings › Categories › icons', () => {
     expect(stored('Food')?.icon).not.toContain('/');
   });
 
+  it('takes an SVG image and saves its .svg filename', async () => {
+    // The mock upload cannot read the file, so it is told what the Worker names an SVG.
+    server.use(
+      http.post('*/uploads', () =>
+        Response.json({ data: { filename: '1700000000-a1b2c3d4.svg' } }, { status: 201 }),
+      ),
+    );
+    const { user } = await openPage();
+    const dialog = await openEdit(user, 'Food');
+    const svg = new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], 'logo.svg', {
+      type: 'image/svg+xml',
+    });
+
+    await user.upload(filePicker(dialog), svg);
+
+    const preview = await waitFor(() => {
+      const image = dialog.querySelector('img');
+      expect(image).not.toBeNull();
+      return image!;
+    });
+    expect(preview.getAttribute('src')).toBe('/uploads/1700000000-a1b2c3d4.svg');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(stored('Food')?.icon).toBe('1700000000-a1b2c3d4.svg'));
+  });
+
   it('shows the icon in the list instead of the colour swatch', async () => {
     const food = stored('Food')!;
     food.icon = 'a1b2c3-food.png';

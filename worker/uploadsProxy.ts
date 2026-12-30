@@ -34,10 +34,18 @@ export interface UploadsEnv {
  * The same rule the API applies to `categories.icon`, so a name this proxy accepts is a name the
  * API will store. No slash and no `..`, which is also what keeps a request inside the prefix.
  *
- * `svg` is absent on purpose: it is a document that can carry script, and every account's icons
- * share one host, so a crafted icon would run in that host's origin against every other file.
+ * `svg` is allowed. An SVG is a document that can carry script, and these files are served from
+ * this app's own origin, so every file is sent with SANDBOX below: opened on its own, a crafted
+ * SVG then runs in no origin at all, and inside `<img>` a browser never runs its script anyway.
  */
-const FILENAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,122}\.(png|jpe?g|webp|avif|gif)$/i;
+const FILENAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,122}\.(png|jpe?g|webp|avif|gif|svg)$/i;
+
+/**
+ * Sent with every file read. `sandbox` gives the document an opaque origin, so script in an SVG
+ * opened directly cannot read this app's cookies or call its API; `default-src 'none'` stops
+ * it loading anything. Inline styles stay, because SVG icons use them for their colours.
+ */
+export const SANDBOX = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
 /** Matched to FILENAME: this proxy names each file, with the extension of its type. */
 const EXTENSIONS: Record<string, string> = {
@@ -46,6 +54,7 @@ const EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
   'image/avif': 'avif',
   'image/gif': 'gif',
+  'image/svg+xml': 'svg',
 };
 const CONTENT_TYPES = new Set(Object.keys(EXTENSIONS));
 const TYPES: Record<string, string> = {
@@ -166,7 +175,7 @@ async function upload(
   // Rebuilt rather than streamed through, so the size and type are enforced here and not only in
   // the browser, where a person can skip them.
   if (!CONTENT_TYPES.has(file.type)) {
-    return problem(422, 'VALIDATION_ERROR', 'Use a PNG, JPEG, WebP, AVIF or GIF image.');
+    return problem(422, 'VALIDATION_ERROR', 'Use a PNG, JPEG, WebP, AVIF, GIF or SVG image.');
   }
 
   // The service stores whatever path it is given and refuses to overwrite one, so the name is
@@ -265,6 +274,7 @@ async function read(name: string, env: UploadsEnv, fetchImpl: typeof fetch): Pro
   headers.set('cache-control', 'private, max-age=3600');
   // The service decides the content type; this stops a browser deciding otherwise.
   headers.set('x-content-type-options', 'nosniff');
+  headers.set('content-security-policy', SANDBOX);
 
   return new Response(response.body, { status: 200, headers });
 }

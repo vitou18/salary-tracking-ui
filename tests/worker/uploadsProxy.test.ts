@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { filenameFrom, proxyToUploads, type UploadsEnv } from '../../worker/uploadsProxy';
+import { SANDBOX, filenameFrom, proxyToUploads, type UploadsEnv } from '../../worker/uploadsProxy';
 
 /**
  * The upload proxy is where the file service's token lives, so these tests are mostly about what
@@ -88,6 +88,20 @@ describe('Worker /uploads proxy', () => {
       expect(headers.get('content-type')).toBe('image/png');
     });
 
+    it('takes an SVG, stored as .svg and sent up as image/svg+xml', async () => {
+      const svg = new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], 'logo.svg', {
+        type: 'image/svg+xml',
+      });
+      const fetchImpl = happyFetch();
+      const response = await proxyToUploads(uploadRequest(svg), env, fetchImpl);
+
+      expect(response.status).toBe(201);
+      const { data } = (await body(response)) as { data: { filename: string } };
+      expect(data.filename).toMatch(/^\d+-[0-9a-f]{8}\.svg$/);
+      const [, uploadInit] = fetchImpl.mock.calls[1] as unknown as [string, RequestInit];
+      expect((uploadInit.headers as Headers).get('content-type')).toBe('image/svg+xml');
+    });
+
     it('gives every upload its own name, whatever the file was called', async () => {
       const first = await proxyToUploads(uploadRequest(), env, happyFetch());
       const second = await proxyToUploads(uploadRequest(), env, happyFetch());
@@ -138,9 +152,9 @@ describe('Worker /uploads proxy', () => {
 
     it('refuses a file over 2 MB and a type that is not an image, before uploading', async () => {
       const big = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'big.png', { type: 'image/png' });
-      const svg = new File(['<svg/>'], 'logo.svg', { type: 'image/svg+xml' });
+      const page = new File(['<html/>'], 'page.html', { type: 'text/html' });
 
-      for (const file of [big, svg]) {
+      for (const file of [big, page]) {
         const fetchImpl = happyFetch();
         const response = await proxyToUploads(uploadRequest(file), env, fetchImpl);
 
@@ -210,6 +224,7 @@ describe('Worker /uploads proxy', () => {
       expect(response.headers.get('content-type')).toBe('image/png');
       expect(response.headers.get('cache-control')).toBe('private, max-age=3600');
       expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+      expect(response.headers.get('content-security-policy')).toBe(SANDBOX);
 
       const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
       expect(url).toBe('https://uploads.example.com/files/uploads/a1b2c3-photo.png');
@@ -219,6 +234,23 @@ describe('Worker /uploads proxy', () => {
       const [publicUrl, publicInit] = fetchImpl.mock.calls[1] as unknown as [string, RequestInit?];
       expect(publicUrl).toBe(PUBLIC);
       expect(publicInit).toBeUndefined();
+    });
+
+    it('serves an SVG as image/svg+xml in a sandbox, so its script cannot run in this origin', async () => {
+      const SVG_URL = 'https://raw.example.com/uploads/a1b2c3-logo.svg';
+      const fetchImpl = vi.fn(async (input: RequestInfo | URL) =>
+        String(input) === SVG_URL
+          ? new Response('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+          : Response.json({ items: [{ type: 'file', url: SVG_URL }] }),
+      );
+
+      const response = await get('/uploads/a1b2c3-logo.svg', fetchImpl);
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe('image/svg+xml');
+      const csp = response.headers.get('content-security-policy') ?? '';
+      expect(csp).toContain("default-src 'none'");
+      expect(csp).toMatch(/(^|; )sandbox($|;)/);
     });
 
     it('answers 404 when the service has no such file', async () => {
@@ -245,7 +277,7 @@ describe('Worker /uploads proxy', () => {
       for (const path of [
         '/uploads/..%2F..%2Fetc%2Fpasswd',
         '/uploads/a..b.png',
-        '/uploads/logo.svg',
+        '/uploads/page.html',
         '/uploads/noextension',
         '/uploads/.hidden.png',
       ]) {
@@ -285,7 +317,7 @@ describe('Worker /uploads proxy', () => {
 
     it('answers null when there is no filename in it', () => {
       expect(filenameFrom({ ok: true })).toBeNull();
-      expect(filenameFrom({ filename: 'script.svg' })).toBeNull();
+      expect(filenameFrom({ filename: 'script.html' })).toBeNull();
       expect(filenameFrom({ filename: '' })).toBeNull();
       expect(filenameFrom(null)).toBeNull();
       expect(filenameFrom('a.png')).toBeNull();

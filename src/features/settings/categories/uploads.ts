@@ -16,7 +16,7 @@ import type { Envelope, UploadedFile } from '@/api/types';
 const UPLOADS_PATH = '/uploads';
 
 /** Matched to the API's rule, so anything accepted here is a filename the API will store. */
-export const ICON_ACCEPT = 'image/png,image/jpeg,image/webp,image/avif,image/gif';
+export const ICON_ACCEPT = 'image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml';
 
 /** Also enforced in the Worker, where a person cannot skip it. */
 export const MAX_ICON_BYTES = 2 * 1024 * 1024;
