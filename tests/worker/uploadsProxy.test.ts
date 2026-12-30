@@ -35,8 +35,16 @@ const happyFetch = () =>
   vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     if (url.includes('/api/v1/me')) return new Response('{"data":{}}', { status: 200 });
-    return new Response('{"filename":"a1b2c3-photo.png"}', { status: 200 });
+    // What the service answers a PUT with: the path it stored, its sha and its public URL.
+    const path = new URL(url).pathname.replace(/^\/files\//, '');
+    return Response.json(
+      { path, sha: 'a'.repeat(40), url: `https://raw.example.com/${path}` },
+      { status: 201 },
+    );
   });
+
+/** The name the proxy gives an upload: a timestamp, a random part, and the type's extension. */
+const GENERATED = /^\d+-[0-9a-f]{8}\.png$/;
 
 const body = async (response: Response) =>
   (await response.json()) as { error?: { code: string; message: string }; data?: unknown };
@@ -61,17 +69,34 @@ describe('Worker /uploads proxy', () => {
       const response = await proxyToUploads(uploadRequest(), env, fetchImpl);
 
       expect(response.status).toBe(201);
-      expect(await body(response)).toEqual({ data: { filename: 'a1b2c3-photo.png' } });
+      const { data } = (await body(response)) as { data: { filename: string } };
+      expect(data.filename).toMatch(GENERATED);
 
       // The session check came first, and carried the browser's cookie.
       const [meUrl, meInit] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
       expect(meUrl).toBe('https://api.example.com/api/v1/me');
       expect((meInit.headers as Record<string, string>).cookie).toBe('st_session=abc');
 
-      // And the token went to the file service, never to the browser.
+      // The file went up as a PUT of its raw bytes, to a path named here, with the token, which
+      // went to the file service and never to the browser.
       const [uploadUrl, uploadInit] = fetchImpl.mock.calls[1] as unknown as [string, RequestInit];
-      expect(uploadUrl).toBe('https://uploads.example.com/files/uploads');
-      expect((uploadInit.headers as Headers).get('authorization')).toBe('Bearer secret-token');
+      expect(uploadUrl).toBe(`https://uploads.example.com/files/uploads/${data.filename}`);
+      expect(uploadInit.method).toBe('PUT');
+      expect(new Uint8Array(uploadInit.body as ArrayBuffer)).toEqual(new Uint8Array([1, 2, 3]));
+      const headers = uploadInit.headers as Headers;
+      expect(headers.get('authorization')).toBe('Bearer secret-token');
+      expect(headers.get('content-type')).toBe('image/png');
+    });
+
+    it('gives every upload its own name, whatever the file was called', async () => {
+      const first = await proxyToUploads(uploadRequest(), env, happyFetch());
+      const second = await proxyToUploads(uploadRequest(), env, happyFetch());
+
+      const names = await Promise.all(
+        [first, second].map(async (r) => ((await body(r)).data as { filename: string }).filename),
+      );
+      expect(names[0]).not.toBe(names[1]);
+      expect(names[0]).not.toContain('photo');
     });
 
     it('refuses a request with no session, without touching the file service', async () => {
@@ -157,18 +182,31 @@ describe('Worker /uploads proxy', () => {
     const get = (path: string, fetchImpl: typeof fetch) =>
       proxyToUploads(new Request(`https://app.example.com${path}`), env, fetchImpl);
 
-    it('fetches the file with the token and streams it back, cached privately', async () => {
-      const fetchImpl = vi.fn(
-        async () =>
-          new Response(new Uint8Array([137, 80, 78, 71]), {
-            status: 200,
-            headers: { 'Content-Type': 'image/png' },
-          }),
+    const PUBLIC = 'https://raw.example.com/uploads/a1b2c3-photo.png';
+
+    /** The service answers with the file's details; its public URL answers with the bytes. */
+    const readFetch = () =>
+      vi.fn(async (input: RequestInfo | URL) =>
+        String(input) === PUBLIC
+          ? new Response(new Uint8Array([137, 80, 78, 71]), {
+              status: 200,
+              // Hosts of raw files often say something other than the image's type.
+              headers: { 'Content-Type': 'application/octet-stream' },
+            })
+          : Response.json({
+              items: [{ type: 'file', path: 'uploads/a1b2c3-photo.png', sha: 'a', url: PUBLIC }],
+            }),
       );
+
+    it('looks the file up with the token, then streams its public bytes back, cached privately', async () => {
+      const fetchImpl = readFetch();
 
       const response = await get('/uploads/a1b2c3-photo.png', fetchImpl);
 
       expect(response.status).toBe(200);
+      expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+        new Uint8Array([137, 80, 78, 71]),
+      );
       expect(response.headers.get('content-type')).toBe('image/png');
       expect(response.headers.get('cache-control')).toBe('private, max-age=3600');
       expect(response.headers.get('x-content-type-options')).toBe('nosniff');
@@ -176,6 +214,31 @@ describe('Worker /uploads proxy', () => {
       const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
       expect(url).toBe('https://uploads.example.com/files/uploads/a1b2c3-photo.png');
       expect((init.headers as Headers).get('authorization')).toBe('Bearer secret-token');
+
+      // The public URL is fetched without the token.
+      const [publicUrl, publicInit] = fetchImpl.mock.calls[1] as unknown as [string, RequestInit?];
+      expect(publicUrl).toBe(PUBLIC);
+      expect(publicInit).toBeUndefined();
+    });
+
+    it('answers 404 when the service has no such file', async () => {
+      const fetchImpl = vi.fn(async () =>
+        Response.json({ error: { code: 'not_found' } }, { status: 404 }),
+      );
+
+      const response = await get('/uploads/a1b2c3-photo.png', fetchImpl);
+
+      expect(response.status).toBe(404);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    });
+
+    it('answers 502 when the name is a folder or the details have no URL', async () => {
+      for (const items of [[{ type: 'folder', path: 'uploads/x.png' }], [], [{ type: 'file' }]]) {
+        const fetchImpl = vi.fn(async () => Response.json({ items }));
+
+        expect((await get('/uploads/a1b2c3-photo.png', fetchImpl)).status).toBe(502);
+        expect(fetchImpl).toHaveBeenCalledTimes(1);
+      }
     });
 
     it('refuses a name that is not a plain image filename, without a request', async () => {

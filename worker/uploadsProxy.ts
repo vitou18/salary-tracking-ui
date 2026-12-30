@@ -39,8 +39,23 @@ export interface UploadsEnv {
  */
 const FILENAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,122}\.(png|jpe?g|webp|avif|gif)$/i;
 
-/** Matched to FILENAME, because the service is what names the file. */
-const CONTENT_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif']);
+/** Matched to FILENAME: this proxy names each file, with the extension of its type. */
+const EXTENSIONS: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+  'image/avif': 'avif',
+  'image/gif': 'gif',
+};
+const CONTENT_TYPES = new Set(Object.keys(EXTENSIONS));
+const TYPES: Record<string, string> = {
+  ...Object.fromEntries(Object.entries(EXTENSIONS).map(([type, ext]) => [ext, type])),
+  jpeg: 'image/jpeg',
+};
+
+/** The type a stored file is served as, from its own name rather than from where it is stored. */
+const typeOf = (name: string): string =>
+  TYPES[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'application/octet-stream';
 
 /** Generous for an icon, small enough that a mistake is cheap. */
 export const MAX_ICON_BYTES = 2 * 1024 * 1024;
@@ -154,13 +169,19 @@ async function upload(
     return problem(422, 'VALIDATION_ERROR', 'Use a PNG, JPEG, WebP, AVIF or GIF image.');
   }
 
-  const body = new FormData();
-  body.append('file', file, file.name);
+  // The service stores whatever path it is given and refuses to overwrite one, so the name is
+  // made here: unique, and inside FILENAME, whatever the person's own file was called.
+  const name = `${String(Date.now())}-${crypto.randomUUID().slice(0, 8)}.${EXTENSIONS[file.type] ?? 'png'}`;
+  const headers = authHeaders(env);
+  headers.set('content-type', file.type);
+  headers.set('x-commit-message', `Upload salary-tracking icon ${name}`);
 
-  const response = await fetchImpl(
-    `${env.UPLOADS_ORIGIN}${env.UPLOADS_PREFIX ?? '/files/uploads'}`,
-    { method: 'POST', headers: authHeaders(env), body },
-  );
+  // PUT with the raw bytes as the body: the service takes no form data.
+  const response = await fetchImpl(fileUrl(env, name), {
+    method: 'PUT',
+    headers,
+    body: await file.arrayBuffer(),
+  });
 
   const text = await response.text();
   if (!response.ok) {
@@ -197,12 +218,13 @@ async function read(name: string, env: UploadsEnv, fetchImpl: typeof fetch): Pro
     return problem(404, 'NOT_FOUND', 'No such file.');
   }
 
-  const response = await fetchImpl(fileUrl(env, name), { headers: authHeaders(env) });
+  // The service answers a GET with the file's details, not its bytes: { items: [{ url, ... }] }.
+  const lookup = await fetchImpl(fileUrl(env, name), { headers: authHeaders(env) });
 
-  if (!response.ok) {
+  if (!lookup.ok) {
     // 401 here means *our* token is wrong, which is not the browser's problem to solve: it would
     // be read as "log in again" and send the user round a loop they cannot fix.
-    const status = response.status === 401 || response.status === 403 ? 502 : response.status;
+    const status = lookup.status === 401 || lookup.status === 403 ? 502 : lookup.status;
     return problem(
       status,
       status === 404 ? 'NOT_FOUND' : 'UPLOAD_FAILED',
@@ -210,11 +232,34 @@ async function read(name: string, env: UploadsEnv, fetchImpl: typeof fetch): Pro
     );
   }
 
-  const headers = new Headers();
-  for (const name of ['content-type', 'content-length', 'etag', 'last-modified']) {
-    const value = response.headers.get(name);
-    if (value) headers.set(name, value);
+  let publicUrl: string | undefined;
+  try {
+    const details = (await lookup.json()) as { items?: { type?: string; url?: string }[] };
+    const item = details.items?.length === 1 ? details.items[0] : undefined;
+    if (item?.type === 'file' && item.url?.startsWith('https://')) publicUrl = item.url;
+  } catch {
+    // Falls through to the 502 below.
   }
+  if (!publicUrl) return problem(502, 'UPLOAD_FAILED', 'That image is not available.');
+
+  // The bytes are public: fetched without the token, which stays with the service.
+  const response = await fetchImpl(publicUrl);
+  if (!response.ok) {
+    return problem(
+      response.status === 404 ? 404 : 502,
+      response.status === 404 ? 'NOT_FOUND' : 'UPLOAD_FAILED',
+      'That image is not available.',
+    );
+  }
+
+  const headers = new Headers();
+  for (const header of ['content-length', 'etag', 'last-modified']) {
+    const value = response.headers.get(header);
+    if (value) headers.set(header, value);
+  }
+  // From the name, which FILENAME has already limited to images: the file's host may call it
+  // something else.
+  headers.set('content-type', typeOf(name));
   // `private`, because it is served behind a session. An hour is enough that a list of icons is
   // fetched once per visit rather than once per render.
   headers.set('cache-control', 'private, max-age=3600');
