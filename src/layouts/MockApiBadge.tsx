@@ -13,7 +13,7 @@ export function MockApiBadge({
     <div
       role="note"
       title="VITE_USE_MOCKS=true: /api is answered in the browser by MSW (src/mocks), not by the API. Set it to false and restart pnpm dev to use the real API."
-      className="pointer-events-none fixed left-1/2 top-1 z-[60] -translate-x-1/2 rounded-pill border border-warning-border bg-warning-tint px-2.5 py-1 text-label font-semibold text-warning shadow-card"
+      className="pointer-events-none fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-3 z-[60] rounded-pill lg:bottom-auto lg:left-1/2 lg:top-1 lg:-translate-x-1/2 border border-warning-border bg-warning-tint px-2.5 py-1 text-label font-semibold text-warning shadow-card"
     >
       Mock API
     </div>

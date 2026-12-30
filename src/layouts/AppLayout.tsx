@@ -3,17 +3,21 @@ import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Icon, type IconName } from '@/components/ui';
+import { useCurrentUser } from '@/features/auth/session';
 import { SpendingModalHost } from '@/features/spending/SpendingModal';
+import { initials } from '@/lib/initials';
 import { BrandMark } from './BrandMark';
 import { ADD_SPENDING_SEARCH, NAV_ITEMS } from './navItems';
 
 /**
- * Signed-in pages. Desktop (lg+): sidebar, and a round Add spending button fixed at the bottom
+ * Signed-in pages. Phone: an app bar at the top that stays put while the page scrolls.
+ * Desktop (lg+): sidebar, and a round Add spending button fixed at the bottom
  * right. Phone: bottom bar with the same round button in the middle.
  */
 export function AppLayout() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
+  const me = useCurrentUser();
   const addSpending = { pathname, search: ADD_SPENDING_SEARCH };
 
   return (
@@ -61,6 +65,29 @@ export function AppLayout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Phone app bar: stays at the top while the page scrolls under it. */}
+        <header className="sticky top-0 z-30 border-b border-border bg-page/85 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
+          <div className="flex h-14 items-center justify-between gap-3 pl-5 pr-3">
+            <Link to="/" className="flex min-w-0 items-center gap-2.5 rounded-control">
+              <BrandMark size="sm" />
+              <span className="truncate text-h2 text-ink">{t('app.name')}</span>
+            </Link>
+            {/* 44 px to tap, 36 px to see. */}
+            <Link
+              to="/settings/profile"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 items-center justify-center rounded-pill bg-primary text-label font-semibold text-on-primary"
+              >
+                {initials(me.fullName)}
+              </span>
+              <span className="sr-only">{t('pages.settingsProfile')}</span>
+            </Link>
+          </div>
+        </header>
+
         <main
           id="main"
           tabIndex={-1}
