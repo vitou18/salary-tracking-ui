@@ -19,10 +19,12 @@ import { useCategoryIcons } from '@/features/settings/categories/useCategoryIcon
 import { getMonthlyReport } from '@/features/reports/api';
 import { SpendingList } from '@/features/spending/SpendingList';
 import { useCurrency } from '@/hooks/useCurrency';
+import { BrandMark } from '@/layouts/BrandMark';
 import { ADD_SPENDING_SEARCH } from '@/layouts/navItems';
 import { cn } from '@/lib/cn';
 import { formatMoney, toMinor } from '@/lib/money';
 import { formatLongDay } from '@/lib/date';
+import { initials } from '@/lib/initials';
 import {
   addMonths,
   compareMonths,
@@ -82,28 +84,44 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-section">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="truncate text-body text-muted">
-            {t('dashboard.greeting', { name: me.fullName, date: todayLabel })}
-          </p>
-          <h1 className="text-h1 text-ink">{t('app.name')}</h1>
-        </div>
-        <label className="shrink-0">
-          <span className="sr-only">{t('dashboard.month')}</span>
-          <select
-            value={month}
-            onChange={(e) => setMonth(e.target.value)}
-            className="h-11 cursor-pointer rounded-pill border border-border bg-surface pl-4 pr-8 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
+      <header className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {/* On a desktop the sidebar carries the logo. */}
+            <BrandMark size="sm" className="lg:hidden" />
+            <h1 className="truncate text-h1 text-ink">{t('app.name')}</h1>
+          </div>
+          <Link
+            to="/settings/profile"
+            aria-label={t('pages.settingsProfile')}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary text-body font-semibold text-on-primary lg:hidden"
           >
-            {months.map((m) => (
-              <option key={m} value={m}>
-                {formatMonth(m, i18n.language, 'short')}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+            {initials(me.fullName)}
+          </Link>
+        </div>
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-h2 text-ink">
+              {t('dashboard.hello', { name: me.fullName })}
+            </p>
+            {todayLabel && <p className="text-body text-muted">{todayLabel}</p>}
+          </div>
+          <label className="shrink-0">
+            <span className="sr-only">{t('dashboard.month')}</span>
+            <select
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+              className="h-11 cursor-pointer rounded-pill border border-border bg-surface pl-4 pr-8 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
+            >
+              {months.map((m) => (
+                <option key={m} value={m}>
+                  {formatMonth(m, i18n.language, 'short')}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </header>
 
       {dashboard.isPending ? (
         <Loading className="space-y-section">

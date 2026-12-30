@@ -321,7 +321,7 @@
     }
   },
   "dashboard": {
-    "greeting": "សួស្តី {{name}} · {{date}}",
+    "hello": "សួស្តី {{name}}",
     "month": "ខែ",
     "remaining": "នៅសល់ខែនេះ",
     "remainingIn": "នៅសល់ក្នុង {{month}}",

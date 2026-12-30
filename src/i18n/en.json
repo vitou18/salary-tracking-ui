@@ -323,7 +323,7 @@
     }
   },
   "dashboard": {
-    "greeting": "Hi, {{name}} · {{date}}",
+    "hello": "Hi, {{name}}",
     "month": "Month",
     "remaining": "Remaining this month",
     "remainingIn": "Remaining in {{month}}",
