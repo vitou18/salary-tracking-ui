@@ -273,8 +273,8 @@ rule, and it means a rename cannot lose an icon by accident.
 
 | Rule                                 | Why                                                                                                                                                                  |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `png jpg jpeg webp avif gif`         | Images                                                                                                                                                               |
-| **No `svg`**                         | An SVG is a document that can carry script, and every account's icons share one host — a crafted icon would run in that host's origin against every other file on it |
+| `png jpg jpeg webp avif gif svg`     | Images                                                                                                                                                                     |
+| **`svg` is served sandboxed**        | An SVG is a document that can carry script. Clients show it through `<img>` or serve it with a `sandbox` Content-Security-Policy, so its script never runs in their origin |
 | No `/`, no `\`, no `..`              | A filename, not a path                                                                                                                                               |
 | Starts with a letter or digit, ≤ 128 | Keeps `.hidden` files and odd names out                                                                                                                              |
 
