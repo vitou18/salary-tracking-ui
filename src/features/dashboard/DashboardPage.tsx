@@ -20,6 +20,7 @@ import { getMonthlyReport } from '@/features/reports/api';
 import { SpendingList } from '@/features/spending/SpendingList';
 import { useCurrency } from '@/hooks/useCurrency';
 import { ADD_SPENDING_SEARCH } from '@/layouts/navItems';
+import { ProfileAvatar } from '@/layouts/ProfileAvatar';
 import { cn } from '@/lib/cn';
 import { formatMoney, toMinor } from '@/lib/money';
 import { formatLongDay } from '@/lib/date';
@@ -33,6 +34,8 @@ import {
 } from '@/lib/month';
 import { queryKeys } from '@/lib/queryKeys';
 import { getDashboard } from './api';
+import { PiggyBank } from './PiggyBank';
+import { piggyMood } from './piggyMood';
 import { alertText } from './alertText';
 import { DailyChart } from './DailyChart';
 
@@ -82,32 +85,28 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-section">
-      <header>
-        {/* The app bar (phone) and the sidebar (desktop) already show the name: this heading is
-            for screen readers. */}
+      <header className="flex items-center gap-3">
+        {/* The sidebar shows the name on a desktop; on a phone the greeting stands in for it. */}
         <h1 className="sr-only">{t('app.name')}</h1>
-        <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-h2 text-ink">
-              {t('dashboard.hello', { name: me.fullName })}
-            </p>
-            {todayLabel && <p className="text-body text-muted">{todayLabel}</p>}
-          </div>
-          <label className="shrink-0">
-            <span className="sr-only">{t('dashboard.month')}</span>
-            <select
-              value={month}
-              onChange={(e) => setMonth(e.target.value)}
-              className="h-11 cursor-pointer rounded-pill border border-border bg-surface pl-4 pr-8 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
-            >
-              {months.map((m) => (
-                <option key={m} value={m}>
-                  {formatMonth(m, i18n.language, 'short')}
-                </option>
-              ))}
-            </select>
-          </label>
+        <ProfileAvatar name={me.fullName} avatar={me.avatar} className="-ml-1" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-h2 text-ink">{t('dashboard.hello', { name: me.fullName })}</p>
+          {todayLabel && <p className="truncate text-label font-normal text-muted">{todayLabel}</p>}
         </div>
+        <label className="shrink-0">
+          <span className="sr-only">{t('dashboard.month')}</span>
+          <select
+            value={month}
+            onChange={(e) => setMonth(e.target.value)}
+            className="h-10 cursor-pointer rounded-pill border border-border bg-surface pl-4 pr-8 text-body font-medium text-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
+          >
+            {months.map((m) => (
+              <option key={m} value={m}>
+                {formatMonth(m, i18n.language, 'short')}
+              </option>
+            ))}
+          </select>
+        </label>
       </header>
 
       {dashboard.isPending ? (
@@ -175,6 +174,8 @@ function Body({
 
   return (
     <>
+      <Summary block={block} data={data} monthName={monthName} />
+
       {alerts.map((a) => (
         <AlertBanner
           key={`${a.code}-${a.categoryId ?? ''}`}
@@ -186,7 +187,6 @@ function Body({
 
       <div className="grid grid-cols-1 gap-section lg:grid-cols-2 lg:items-start">
         <div className="space-y-section">
-          <Summary block={block} data={data} monthName={monthName} />
           <WhereMoneyGoes block={block} month={month} />
         </div>
         <div className="space-y-section">
@@ -237,7 +237,11 @@ function Body({
   );
 }
 
-/** The design's green card: remaining, a bar of the income spent, and three figures. */
+/**
+ * The month on one card: what is left (or spent, with no income), a piggy bank whose mood and
+ * card colour follow it, then income, spent with its share of income, and safe per day. One
+ * <section>, so its label names everything in it.
+ */
 function Summary({
   block,
   data,
@@ -250,67 +254,83 @@ function Summary({
   const { t } = useTranslation();
   const c = block.currency;
   const income = block.income;
-  // null is not zero: no income means no bar and no "remaining" (dashboard.md §8.2).
+  // null is not zero: no income means no share and no "remaining" (dashboard.md §8.2).
   const pct =
     income && toMinor(income, c) > 0
       ? Math.round((toMinor(block.spent, c) * 100) / toMinor(income, c))
       : null;
   const remaining = block.remaining;
-  const negative = remaining !== null && remaining.startsWith('-');
+  const label =
+    remaining === null
+      ? data.isCurrentMonth
+        ? t('dashboard.spentThisMonth')
+        : t('dashboard.spentIn', { month: monthName })
+      : data.isCurrentMonth
+        ? t('dashboard.remaining')
+        : t('dashboard.remainingIn', { month: monthName });
+
+  const mood = piggyMood(income, remaining, c);
 
   return (
-    <Card tone="primary">
-      <p className="text-body text-muted">
-        {remaining === null
-          ? data.isCurrentMonth
-            ? t('dashboard.spentThisMonth')
-            : t('dashboard.spentIn', { month: monthName })
-          : data.isCurrentMonth
-            ? t('dashboard.remaining')
-            : t('dashboard.remainingIn', { month: monthName })}
-      </p>
-      <p className={cn('num mt-1 text-display', negative ? 'text-warning' : 'text-accent')}>
-        {formatMoney(remaining ?? block.spent, c)}
-      </p>
-      {pct !== null && (
-        <ProgressBar className="mt-4" value={pct} label={t('dashboard.spentOfIncome')} hideLabel />
+    <section
+      aria-label={label}
+      className={cn(
+        'relative overflow-hidden rounded-card p-5 text-hero-ink',
+        mood === 'broke' ? 'bg-hero-over' : mood === 'worried' ? 'bg-hero-tight' : 'bg-hero-good',
       )}
-      <dl className="mt-4 flex justify-between gap-3 text-body">
-        <div>
-          <dt className="text-muted">{t('dashboard.income')}</dt>
-          <dd className="num font-semibold">{income === null ? '—' : formatMoney(income, c)}</dd>
+    >
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-body text-hero-muted">{label}</p>
+          <p className="num mt-1 truncate text-[34px] font-bold leading-[42px]">
+            {formatMoney(remaining ?? block.spent, c)}
+          </p>
         </div>
-        <div>
-          <dt className="text-muted">{t('dashboard.spent')}</dt>
-          <dd className="num font-semibold">
-            {pct === null
-              ? formatMoney(block.spent, c)
-              : t('dashboard.spentShare', { amount: formatMoney(block.spent, c), pct })}
+        <PiggyBank mood={mood} className="-mr-1 h-24 w-28 shrink-0" />
+      </div>
+
+      <dl className="mt-5 grid grid-cols-3 gap-3 text-label">
+        <div className="min-w-0">
+          <dt className="font-normal text-hero-muted">{t('dashboard.income')}</dt>
+          <dd className="num mt-0.5 truncate font-semibold">
+            {income === null ? '—' : formatMoney(income, c)}
           </dd>
         </div>
-        <div className="text-right">
-          <dt className="text-muted">{t('dashboard.safePerDay')}</dt>
-          <dd className="num font-semibold">
+        <div className="min-w-0">
+          <dt className="font-normal text-hero-muted">{t('dashboard.spent')}</dt>
+          <dd className="num mt-0.5 truncate font-semibold">
+            {formatMoney(block.spent, c)}
+            {pct !== null && (
+              <>
+                <span aria-hidden="true"> · {pct}%</span>
+                <span className="sr-only">, {t('dashboard.ofIncome', { pct })}</span>
+              </>
+            )}
+          </dd>
+        </div>
+        <div className="min-w-0 text-right">
+          <dt className="font-normal text-hero-muted">{t('dashboard.safePerDay')}</dt>
+          <dd className="num mt-0.5 truncate font-semibold">
             {block.safePerDay === null ? '—' : formatMoney(block.safePerDay, c)}
           </dd>
         </div>
       </dl>
+
       {income === null && (
-        <p className="mt-4 text-body text-muted">
+        <p className="mt-4 text-body text-hero-muted">
           {t('dashboard.noIncome', { currency: c, month: monthName })}{' '}
           <Link
             to="/settings/income"
-            className="font-semibold text-accent underline underline-offset-4"
+            className="font-semibold text-hero-ink underline underline-offset-4"
           >
             {t('dashboard.setIncome')}
           </Link>
         </p>
       )}
-    </Card>
+    </section>
   );
 }
 
-/** One bar per category: its share of this month's spending in this currency. */
 function WhereMoneyGoes({ block, month }: { block: DashboardCurrency; month: MonthKey }) {
   const { t } = useTranslation();
   const icons = useCategoryIcons();

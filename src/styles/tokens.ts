@@ -33,6 +33,13 @@ export const colors = {
     page: '#FAFAFA', // page background
     surface: '#FFFFFF', // cards, sheets, bars
     subtle: '#F5F5F5', // progress tracks, avatars, disabled, input fill
+    // The dashboard's summary card: dark in both modes, and its colour follows the piggy bank's
+    // mood (plenty left, running low, over budget). Text on it is light.
+    'hero-good': '#123D30',
+    'hero-tight': '#3D2C08',
+    'hero-over': '#4A1D35',
+    'on-hero': '#FFFFFF', // the amount
+    'on-hero-muted': '#DCD3D8', // labels and the figures under the amount
   },
   dark: {
     primary: '#FCD535',
@@ -52,6 +59,11 @@ export const colors = {
     page: '#0B0E11', // near-black, never pure black
     surface: '#1E2329',
     subtle: '#2B3139',
+    'hero-good': '#123D30',
+    'hero-tight': '#3D2C08',
+    'hero-over': '#4A1D35',
+    'on-hero': '#FFFFFF',
+    'on-hero-muted': '#DCD3D8',
   },
 } as const;
 

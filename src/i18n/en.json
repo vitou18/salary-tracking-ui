@@ -327,8 +327,6 @@
     "spentIn": "Spent in {{month}}",
     "income": "Income",
     "spent": "Spent",
-    "spentShare": "{{amount}} · {{pct}}%",
-    "spentOfIncome": "Share of income spent",
     "safePerDay": "Safe per day",
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left",
@@ -366,7 +364,8 @@
       "categoryBody": "{{actual}} of its {{limit}} budget.",
       "thresholdTitle": "You've used {{pct}}% of this month's income",
       "thresholdBody": "{{actual}} spent so far. {{pct}}% of your income is {{limit}}."
-    }
+    },
+    "ofIncome": "{{pct}}% of income"
   },
   "reports": {
     "title": "Monthly report",

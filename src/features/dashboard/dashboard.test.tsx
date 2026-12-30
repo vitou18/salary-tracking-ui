@@ -32,14 +32,12 @@ describe('Dashboard', () => {
     expect(screen.getByText('Remaining this month').parentElement).toHaveTextContent(
       `Remaining this month$167.80`,
     );
+    // Under the amount: income, spent with its share, safe per day; the pig is content (48% left).
     const figures = screen.getByText('Income').closest('dl')!;
-    expect(figures).toHaveTextContent('Income$350.00');
-    expect(figures).toHaveTextContent('Spent$182.20 · 52%');
-    expect(figures).toHaveTextContent(`Safe per day${cents(safePerDay)}`);
-    expect(screen.getByRole('progressbar', { name: 'Share of income spent' })).toHaveAttribute(
-      'aria-valuenow',
-      '52',
+    expect(figures).toHaveTextContent(
+      `Income$350.00Spent$182.20 · 52%, 52% of incomeSafe per day${cents(safePerDay)}`,
     );
+    expect(document.querySelector('svg[data-mood]')).toHaveAttribute('data-mood', 'okay');
     // Riel spending exists, but only dollars are shown.
     expect(screen.queryByText(/៛/)).not.toBeInTheDocument();
   });

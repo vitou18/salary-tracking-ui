@@ -45,6 +45,13 @@ export default {
         page: color('page'),
         surface: color('surface'),
         subtle: color('subtle'),
+        hero: {
+          good: color('hero-good'),
+          tight: color('hero-tight'),
+          over: color('hero-over'),
+          ink: color('on-hero'),
+          muted: color('on-hero-muted'),
+        },
       },
       fontFamily: { sans: [...fontFamily.sans], num: [...fontFamily.num] },
       fontSize: Object.fromEntries(

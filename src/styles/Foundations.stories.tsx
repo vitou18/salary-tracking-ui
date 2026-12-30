@@ -27,6 +27,11 @@ const ROLE: Record<ColorToken, string> = {
   page: 'Page',
   surface: 'Cards',
   subtle: 'Tracks, avatars',
+  'hero-good': 'Summary card, plenty left',
+  'hero-tight': 'Summary card, running low',
+  'hero-over': 'Summary card, over budget',
+  'on-hero': 'Amount on summary card',
+  'on-hero-muted': 'Labels on summary card',
 };
 
 const Heading = ({ children }: { children: string }) => (

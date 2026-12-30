@@ -325,8 +325,6 @@
     "spentIn": "បានចំណាយក្នុង {{month}}",
     "income": "ចំណូល",
     "spent": "បានចំណាយ",
-    "spentShare": "{{amount}} · {{pct}}%",
-    "spentOfIncome": "ចំណែកចំណូលដែលបានចំណាយ",
     "safePerDay": "អាចចាយក្នុងមួយថ្ងៃ",
     "daysLeft_other": "នៅសល់ {{count}} ថ្ងៃ",
     "noIncome": "មិនទាន់កំណត់ចំណូលជា {{currency}} សម្រាប់ {{month}} ទេ។",
@@ -362,7 +360,8 @@
       "categoryBody": "{{actual}} នៃថវិកា {{limit}}។",
       "thresholdTitle": "អ្នកបានប្រើ {{pct}}% នៃចំណូលខែនេះ",
       "thresholdBody": "បានចំណាយ {{actual}} រហូតមកដល់ពេលនេះ។ {{pct}}% នៃចំណូលរបស់អ្នកគឺ {{limit}}។"
-    }
+    },
+    "ofIncome": "{{pct}}% នៃប្រាក់ចំណូល"
   },
   "reports": {
     "title": "របាយការណ៍ប្រចាំខែ",
