@@ -91,7 +91,9 @@
       "noAccount": "Don't have an account?",
       "register": "Register",
       "expired": "Your session has ended. Log in again to carry on.",
-      "resetDone": "Password changed. Log in with your new password."
+      "resetDone": "Password changed. Log in with your new password.",
+      "emailPlaceholder": "you@example.com",
+      "passwordPlaceholder": "Your password"
     },
     "register": {
       "title": "Create your account",
@@ -136,6 +138,13 @@
       "amountInvalidKHR": "Enter whole riel, like 1500000",
       "rateLimited": "Too many attempts. Wait a minute and try again.",
       "generic": "Something went wrong. Try again."
+    },
+    "panel": {
+      "body": "Set your monthly income, note what you spend in a few taps, and always know how much is safe to spend today.",
+      "point1": "How much you can safely spend each day",
+      "point2": "A warning before you go over a limit",
+      "point3": "A monthly report by category",
+      "private": "Each account is private: only you can see your salary and spending."
     }
   },
   "currency": {

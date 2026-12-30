@@ -1,17 +1,36 @@
-import clsx from 'clsx';
-import { Wallet } from 'lucide-react';
+import { cn } from '@/lib/cn';
+import walletStill from '@/assets/wallet-still.svg';
+import wallet from '@/assets/wallet.svg';
 
-/** The wallet tile from the Log in design. */
-export function BrandMark({ size = 'lg' }: { size?: 'sm' | 'lg' }) {
+const SIZE = {
+  sm: 'h-9 w-9', // sidebar
+  lg: 'h-20 w-20', // Log in on a phone, the loading screen
+  xl: 'h-40 w-40', // the sign-in panel on desktop
+} as const;
+
+/**
+ * The wallet logo. Decorative: the app name always sits next to it or in the page title.
+ *
+ * `animated` uses the version where the notes float out of the wallet. It is drawn by CSS inside
+ * the SVG, which stops for anyone who asked for reduced motion. Small sizes use the still copy, so
+ * the sidebar is not moving all day.
+ */
+export function BrandMark({
+  size = 'lg',
+  animated = size !== 'sm',
+  className,
+}: {
+  size?: keyof typeof SIZE;
+  animated?: boolean;
+  className?: string;
+}) {
   return (
-    <span
+    <img
+      src={animated ? wallet : walletStill}
+      alt=""
       aria-hidden="true"
-      className={clsx(
-        'inline-flex items-center justify-center bg-primary text-on-primary',
-        size === 'lg' ? 'h-16 w-16 rounded-tile' : 'h-9 w-9 rounded-control',
-      )}
-    >
-      <Wallet className={size === 'lg' ? 'h-8 w-8' : 'h-5 w-5'} strokeWidth={2} />
-    </span>
+      draggable={false}
+      className={cn('inline-block shrink-0 select-none', SIZE[size], className)}
+    />
   );
 }

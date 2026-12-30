@@ -54,9 +54,12 @@ export function LoginPage() {
 
   return (
     <>
-      <header className="flex flex-col items-center text-center">
-        <BrandMark />
-        <h1 className="mt-6 text-[28px] font-bold leading-9 text-ink">{t('auth.login.title')}</h1>
+      <header className="flex flex-col items-center text-center lg:items-start lg:text-left">
+        {/* On a desktop the panel beside the form already shows the wallet. */}
+        <BrandMark className="lg:hidden" />
+        <h1 className="mt-6 text-[28px] font-bold leading-9 text-ink lg:mt-0">
+          {t('auth.login.title')}
+        </h1>
         <p className="mt-2 text-[15px] text-muted">{t('auth.login.subtitle')}</p>
       </header>
 
@@ -64,7 +67,7 @@ export function LoginPage() {
 
       <form
         noValidate
-        className="mt-8 space-y-5"
+        className="mt-8 space-y-5 rounded-card border border-border bg-surface p-6 sm:p-8"
         onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
       >
         <Input
@@ -72,12 +75,16 @@ export function LoginPage() {
           type="email"
           autoComplete="email"
           inputMode="email"
+          icon="mail"
+          placeholder={t('auth.login.emailPlaceholder')}
           error={form.formState.errors.email?.message}
           {...form.register('email')}
         />
         <PasswordInput
           label={t('auth.password')}
           autoComplete="current-password"
+          icon="lock"
+          placeholder={t('auth.login.passwordPlaceholder')}
           error={form.formState.errors.password?.message}
           {...form.register('password')}
         />
