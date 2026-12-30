@@ -10,8 +10,11 @@ const meta: Meta = {
 export default meta;
 
 const ROLE: Record<ColorToken, string> = {
-  primary: 'Buttons, links',
+  primary: 'Primary buttons, add button',
+  'primary-active': 'Primary, pressed',
   'on-primary': 'Text on primary',
+  accent: 'Links, selected, focus, bars',
+  'on-accent': 'Switch knob, on',
   'primary-tint': 'Selected, safe',
   warning: 'Over limit',
   'warning-tint': 'Alert banner',
@@ -27,7 +30,7 @@ const ROLE: Record<ColorToken, string> = {
 };
 
 const Heading = ({ children }: { children: string }) => (
-  <h2 className="mb-4 text-label uppercase tracking-wider text-primary">{children}</h2>
+  <h2 className="mb-4 text-label uppercase tracking-wider text-accent">{children}</h2>
 );
 
 /** Swatches read the live CSS variable, so the toolbar's dark mode switches them. */
@@ -175,7 +178,7 @@ export const RadiusAndShadow: StoryObj = {
         {(Object.keys(radius) as (keyof typeof radius)[]).map((name) => (
           <div key={name} className="text-center">
             <div
-              className="h-16 w-24 border-2 border-primary bg-primary-tint"
+              className="h-16 w-24 border-2 border-accent bg-primary-tint"
               style={{ borderRadius: radius[name] }}
             />
             <p className="mt-2 text-label text-muted">

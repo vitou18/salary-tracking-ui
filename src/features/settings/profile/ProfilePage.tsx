@@ -68,7 +68,7 @@ export function ProfilePage() {
           {t('profile.save')}
         </Button>
         {saved && (
-          <p role="status" className="text-body font-medium text-primary">
+          <p role="status" className="text-body font-medium text-accent">
             {t('profile.saved')}
           </p>
         )}

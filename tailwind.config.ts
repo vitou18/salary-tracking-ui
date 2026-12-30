@@ -11,7 +11,7 @@ import {
   type ColorToken,
 } from './src/styles/tokens';
 
-/** CSS variables for one mode: `--c-primary: 15 118 110`. */
+/** CSS variables for one mode: `--c-primary: 252 213 53`. */
 const cssVars = (mode: keyof typeof colors) =>
   Object.fromEntries(
     Object.entries(colors[mode]).map(([name, hex]) => [`--c-${name}`, hexToRgbChannels(hex)]),
@@ -25,8 +25,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: { DEFAULT: color('primary'), tint: color('primary-tint') },
+        primary: {
+          DEFAULT: color('primary'),
+          active: color('primary-active'),
+          tint: color('primary-tint'),
+        },
         'on-primary': color('on-primary'),
+        accent: color('accent'),
+        'on-accent': color('on-accent'),
         warning: {
           DEFAULT: color('warning'),
           tint: color('warning-tint'),
@@ -40,7 +46,7 @@ export default {
         surface: color('surface'),
         subtle: color('subtle'),
       },
-      fontFamily: { sans: [...fontFamily.sans] },
+      fontFamily: { sans: [...fontFamily.sans], num: [...fontFamily.num] },
       fontSize: Object.fromEntries(
         Object.entries(fontSize).map(([name, [size, lineHeight, fontWeight]]) => [
           name,

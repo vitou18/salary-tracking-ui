@@ -21,7 +21,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className={cn('flex flex-col items-center px-4 py-10 text-center', className)}>
-      <span className="inline-flex h-12 w-12 items-center justify-center rounded-tile bg-primary-tint text-primary">
+      <span className="inline-flex h-12 w-12 items-center justify-center rounded-tile bg-primary-tint text-accent">
         <Icon name={icon} size={24} />
       </span>
       <p className="mt-4 text-h2 text-ink">{title}</p>

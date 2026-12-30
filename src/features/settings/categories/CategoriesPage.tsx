@@ -70,7 +70,7 @@ export function CategoriesPage() {
         </Button>
       </div>
 
-      <p role="status" className="mt-3 text-body font-medium text-primary empty:hidden">
+      <p role="status" className="mt-3 text-body font-medium text-accent empty:hidden">
         {message}
       </p>
 

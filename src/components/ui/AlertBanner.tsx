@@ -8,7 +8,7 @@ export type AlertTone = 'warning' | 'danger' | 'info';
 const TONE: Record<AlertTone, { box: string; icon: IconProps['name'] }> = {
   warning: { box: 'border-warning-border bg-warning-tint text-warning', icon: 'alert' },
   danger: { box: 'border-danger/30 bg-danger-tint text-danger', icon: 'alert' },
-  info: { box: 'border-primary/30 bg-primary-tint text-primary', icon: 'bell' },
+  info: { box: 'border-accent/30 bg-primary-tint text-accent', icon: 'bell' },
 };
 
 export interface AlertBannerProps {

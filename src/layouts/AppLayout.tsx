@@ -39,9 +39,7 @@ export function AppLayout() {
               className={({ isActive }) =>
                 clsx(
                   'flex min-h-control items-center gap-3 rounded-control px-3 text-body transition-colors',
-                  isActive
-                    ? 'bg-primary-tint font-medium text-primary'
-                    : 'text-ink hover:bg-subtle',
+                  isActive ? 'bg-primary-tint font-medium text-accent' : 'text-ink hover:bg-subtle',
                 )
               }
             >
@@ -113,7 +111,7 @@ function BottomNavLink({
       className={({ isActive }) =>
         clsx(
           'flex flex-col items-center gap-1 py-2.5 text-label',
-          isActive ? 'font-semibold text-primary' : 'text-muted',
+          isActive ? 'font-semibold text-accent' : 'text-muted',
         )
       }
     >

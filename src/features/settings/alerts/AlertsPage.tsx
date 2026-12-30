@@ -195,7 +195,7 @@ function AlertsForm({
           ]}
         />
         {mode === 'auto' ? (
-          <div className="mt-4 rounded-control bg-primary-tint px-5 py-4 text-primary">
+          <div className="mt-4 rounded-control bg-primary-tint px-5 py-4 text-accent">
             {autoLimit === null ? (
               <p className="text-body">
                 {t('alerts.noIncome', { currency, month: monthName })}{' '}
@@ -313,7 +313,7 @@ function AlertsForm({
         <Button type="submit" size="lg" className="w-full sm:w-auto" loading={save.isPending}>
           {t('alerts.save')}
         </Button>
-        <p role="status" className="text-body font-medium text-primary">
+        <p role="status" className="text-body font-medium text-accent">
           {justSaved && !dirty ? t('alerts.saved') : ''}
         </p>
       </div>

@@ -49,7 +49,7 @@ export function SettingsHome() {
         <Link
           to="/settings/profile"
           aria-label={t('settings.editProfile')}
-          className="rounded-control px-2 py-1 text-[16px] font-semibold text-primary hover:bg-subtle"
+          className="rounded-control px-2 py-1 text-[16px] font-semibold text-accent hover:bg-subtle"
         >
           {t('settings.edit')}
         </Link>
@@ -135,7 +135,7 @@ function LinkRow({
             aria-hidden="true"
             className={cn(
               'flex h-11 w-11 shrink-0 items-center justify-center rounded-control',
-              tone === 'primary' ? 'bg-primary-tint text-primary' : 'bg-warning-tint text-warning',
+              tone === 'primary' ? 'bg-primary-tint text-accent' : 'bg-warning-tint text-warning',
             )}
           >
             <Icon name={icon} />
@@ -278,7 +278,7 @@ function ChoiceRow<T extends string>({
                 className={cn(
                   'flex w-full items-center justify-between rounded-control border px-4 py-3 text-left text-[16px]',
                   on
-                    ? 'border-primary bg-primary-tint font-semibold text-primary'
+                    ? 'border-accent bg-primary-tint font-semibold text-accent'
                     : 'border-border text-ink hover:bg-subtle',
                 )}
               >

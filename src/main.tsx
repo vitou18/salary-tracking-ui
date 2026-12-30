@@ -1,4 +1,7 @@
 import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
 import '@fontsource/noto-sans-khmer/400.css';
 import '@fontsource/noto-sans-khmer/500.css';
 import '@fontsource/noto-sans-khmer/600.css';

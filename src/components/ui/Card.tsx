@@ -8,7 +8,7 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   action?: ReactNode;
   /** Line under the heading ("Tap a category to see what you spent on"). */
   subtitle?: ReactNode;
-  /** primary: the teal Remaining card. */
+  /** primary: the one card a page leads with (Remaining this month), edged in the accent. */
   tone?: 'default' | 'primary';
   /** none: the content runs to the edges, such as a table or a list of rows. */
   padding?: 'default' | 'none';
@@ -33,11 +33,7 @@ export function Card({
         padding === 'none' && 'px-card pt-card lg:px-card-lg lg:pt-card-lg',
       )}
     >
-      {title && (
-        <h2 className={cn('text-h2', tone === 'primary' ? 'text-on-primary' : 'text-ink')}>
-          {title}
-        </h2>
-      )}
+      {title && <h2 className="text-h2 text-ink">{title}</h2>}
       {action && <div className="shrink-0 text-body text-muted">{action}</div>}
     </div>
   );
@@ -45,9 +41,9 @@ export function Card({
     <Tag
       className={cn(
         'rounded-card',
-        tone === 'primary'
-          ? 'bg-primary text-on-primary'
-          : 'border border-border bg-surface text-ink shadow-card',
+        // Never a yellow fill: the design keeps yellow for actions and headline numbers.
+        'border bg-surface text-ink shadow-card',
+        tone === 'primary' ? 'border-primary/50' : 'border-border',
         padding === 'default' && 'p-card lg:p-card-lg',
         className,
       )}

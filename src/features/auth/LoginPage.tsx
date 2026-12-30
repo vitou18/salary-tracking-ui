@@ -82,10 +82,7 @@ export function LoginPage() {
           {...form.register('password')}
         />
         <div className="flex justify-end">
-          <Link
-            to="/forgot-password"
-            className="text-body font-medium text-primary hover:underline"
-          >
+          <Link to="/forgot-password" className="text-body font-medium text-accent hover:underline">
             {t('auth.login.forgot')}
           </Link>
         </div>

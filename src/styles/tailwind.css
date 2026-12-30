@@ -17,12 +17,14 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-page;
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-page;
   }
 }
 
 @layer utilities {
+  /* Amounts, counts and percents: the number face, with figures that line up in columns. */
   .num {
+    @apply font-num;
     font-variant-numeric: tabular-nums;
   }
 }

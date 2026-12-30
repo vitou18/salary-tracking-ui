@@ -6,7 +6,7 @@ export function NotFoundPage() {
   const { t } = useTranslation();
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
-      <p className="num text-display text-primary">{t('notFound.code')}</p>
+      <p className="num text-display text-accent">{t('notFound.code')}</p>
       <h1 className="mt-2 text-h1 text-ink">{t('notFound.title')}</h1>
       <p className="mt-2 max-w-sm text-body text-muted">{t('notFound.body')}</p>
       <Link to="/" className={buttonClasses({ className: 'mt-6' })}>

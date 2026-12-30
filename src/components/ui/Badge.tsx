@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 export type BadgeTone = 'safe' | 'over' | 'neutral';
 
 const TONE: Record<BadgeTone, string> = {
-  safe: 'bg-primary-tint text-primary', // "Saved $31.30"
+  safe: 'bg-primary-tint text-accent', // "Saved $31.30"
   over: 'bg-warning-tint text-warning', // "Over $12.10"
   neutral: 'bg-subtle text-ink', // "No budget"
 };

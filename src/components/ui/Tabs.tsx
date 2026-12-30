@@ -31,7 +31,7 @@ export function Tabs({
                 cn(
                   '-mb-px inline-flex h-11 items-center border-b-2 text-[15px] transition-colors',
                   isActive
-                    ? 'border-primary font-semibold text-primary'
+                    ? 'border-accent font-semibold text-accent'
                     : 'border-transparent text-muted hover:text-ink',
                 )
               }

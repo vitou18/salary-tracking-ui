@@ -42,7 +42,7 @@ export function DailyChart({
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-label font-normal text-muted">
-        <Key className="bg-primary">{t('dashboard.legendSpent')}</Key>
+        <Key className="bg-accent">{t('dashboard.legendSpent')}</Key>
         {limitMinor !== null && (
           <>
             <Key className="bg-warning">{t('dashboard.legendOver')}</Key>
@@ -83,7 +83,7 @@ export function DailyChart({
               <div
                 className={cn(
                   'w-full rounded-t-[4px] transition-opacity',
-                  d.overLimit ? 'bg-warning' : 'bg-primary',
+                  d.overLimit ? 'bg-warning' : 'bg-accent',
                   hover !== null && hover !== i && 'opacity-50',
                 )}
                 style={{ height: amounts[i]! > 0 ? `max(2px, ${pct(amounts[i]!)})` : 0 }}

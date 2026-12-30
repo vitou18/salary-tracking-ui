@@ -130,7 +130,7 @@ export function MonthsCard({ currency }: { currency: Currency }) {
         onClick={() =>
           setEditing({ month: thisMonth, amount: null, note: null, fixedMonth: false })
         }
-        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-control border border-dashed border-primary bg-primary-tint text-[16px] font-semibold text-primary hover:bg-primary/15"
+        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-control border border-dashed border-accent bg-primary-tint text-[16px] font-semibold text-accent hover:bg-primary/15"
       >
         <Icon name="plus" />
         {t('income.addMonth')}

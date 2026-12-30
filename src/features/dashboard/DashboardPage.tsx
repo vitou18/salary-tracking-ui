@@ -94,7 +94,7 @@ export function DashboardPage() {
           <select
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="h-11 cursor-pointer rounded-pill border border-border bg-surface pl-4 pr-8 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-primary/25"
+            className="h-11 cursor-pointer rounded-pill border border-border bg-surface pl-4 pr-8 text-[15px] text-ink focus:outline-none focus:ring-2 focus:ring-accent/25"
           >
             {months.map((m) => (
               <option key={m} value={m}>
@@ -255,7 +255,7 @@ function Summary({
 
   return (
     <Card tone="primary">
-      <p className="text-body text-on-primary/90">
+      <p className="text-body text-muted">
         {remaining === null
           ? data.isCurrentMonth
             ? t('dashboard.spentThisMonth')
@@ -264,25 +264,19 @@ function Summary({
             ? t('dashboard.remaining')
             : t('dashboard.remainingIn', { month: monthName })}
       </p>
-      <p className={cn('num mt-1 text-display', negative && 'text-warning-tint')}>
+      <p className={cn('num mt-1 text-display', negative ? 'text-warning' : 'text-accent')}>
         {formatMoney(remaining ?? block.spent, c)}
       </p>
       {pct !== null && (
-        <ProgressBar
-          className="mt-4"
-          tone="inverse"
-          value={pct}
-          label={t('dashboard.spentOfIncome')}
-          hideLabel
-        />
+        <ProgressBar className="mt-4" value={pct} label={t('dashboard.spentOfIncome')} hideLabel />
       )}
       <dl className="mt-4 flex justify-between gap-3 text-body">
         <div>
-          <dt className="text-on-primary/90">{t('dashboard.income')}</dt>
+          <dt className="text-muted">{t('dashboard.income')}</dt>
           <dd className="num font-semibold">{income === null ? '—' : formatMoney(income, c)}</dd>
         </div>
         <div>
-          <dt className="text-on-primary/90">{t('dashboard.spent')}</dt>
+          <dt className="text-muted">{t('dashboard.spent')}</dt>
           <dd className="num font-semibold">
             {pct === null
               ? formatMoney(block.spent, c)
@@ -290,16 +284,19 @@ function Summary({
           </dd>
         </div>
         <div className="text-right">
-          <dt className="text-on-primary/90">{t('dashboard.safePerDay')}</dt>
+          <dt className="text-muted">{t('dashboard.safePerDay')}</dt>
           <dd className="num font-semibold">
             {block.safePerDay === null ? '—' : formatMoney(block.safePerDay, c)}
           </dd>
         </div>
       </dl>
       {income === null && (
-        <p className="mt-4 text-body text-on-primary/90">
+        <p className="mt-4 text-body text-muted">
           {t('dashboard.noIncome', { currency: c, month: monthName })}{' '}
-          <Link to="/settings/income" className="font-semibold underline underline-offset-4">
+          <Link
+            to="/settings/income"
+            className="font-semibold text-accent underline underline-offset-4"
+          >
             {t('dashboard.setIncome')}
           </Link>
         </p>
@@ -320,7 +317,7 @@ function WhereMoneyGoes({ block, month }: { block: DashboardCurrency; month: Mon
       action={
         <Link
           to={`/reports?month=${month}`}
-          className="font-semibold text-primary underline-offset-4 hover:underline"
+          className="font-semibold text-accent underline-offset-4 hover:underline"
         >
           {t('dashboard.report')}
         </Link>

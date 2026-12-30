@@ -206,7 +206,7 @@ function IncomeForm({ settings }: { settings: IncomeSettings }) {
         <Button type="submit" size="lg" className="w-full sm:w-auto" loading={save.isPending}>
           {t('income.save')}
         </Button>
-        <p role="status" className="text-body font-medium text-primary">
+        <p role="status" className="text-body font-medium text-accent">
           {save.isSuccess && !form.formState.isDirty ? t('income.saved') : ''}
         </p>
       </div>

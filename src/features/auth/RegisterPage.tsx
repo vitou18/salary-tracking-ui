@@ -142,7 +142,7 @@ export function RegisterPage() {
           {emailTaken && (
             <Link
               to="/login"
-              className="mt-1 inline-block text-label font-semibold text-primary hover:underline"
+              className="mt-1 inline-block text-label font-semibold text-accent hover:underline"
             >
               {t('auth.register.emailTakenAction')}
             </Link>

@@ -151,7 +151,7 @@ export function SortableRow({
         type="button"
         ref={setActivatorNodeRef}
         aria-label={label}
-        className="-ml-1 cursor-grab touch-none rounded-control p-1 text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:cursor-grabbing"
+        className="-ml-1 cursor-grab touch-none rounded-control p-1 text-muted hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:cursor-grabbing"
         {...attributes}
         {...listeners}
       >

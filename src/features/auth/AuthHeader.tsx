@@ -33,7 +33,7 @@ export function AuthFooter({ text, to, link }: { text: string; to: string; link:
   return (
     <p className="mt-10 text-center text-[15px] text-muted">
       {text}{' '}
-      <Link to={to} className="font-semibold text-primary hover:underline">
+      <Link to={to} className="font-semibold text-accent hover:underline">
         {link}
       </Link>
     </p>

@@ -34,7 +34,7 @@ export function CategoryPicker({
         </legend>
         <Link
           to="/settings/categories"
-          className="text-body font-semibold text-primary underline-offset-4 hover:underline"
+          className="text-body font-semibold text-accent underline-offset-4 hover:underline"
         >
           {t('spending.manage')}
         </Link>
@@ -57,8 +57,8 @@ export function CategoryPicker({
                 className={cn(
                   'flex h-12 cursor-pointer items-center justify-center gap-2 rounded-control border px-3 text-[15px] transition-colors',
                   'border-border bg-surface text-ink hover:bg-subtle',
-                  'peer-checked:border-2 peer-checked:border-primary peer-checked:bg-primary-tint peer-checked:font-medium peer-checked:text-primary',
-                  'peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2',
+                  'peer-checked:border-2 peer-checked:border-accent peer-checked:bg-primary-tint peer-checked:font-medium peer-checked:text-accent',
+                  'peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2',
                   error && 'border-danger',
                 )}
               >

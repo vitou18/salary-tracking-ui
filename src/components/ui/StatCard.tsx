@@ -44,7 +44,7 @@ export function StatCard({
         className={cn(
           'num mt-1 truncate font-bold',
           size === 'lg' ? 'text-[30px] leading-9' : 'text-[18px] leading-6',
-          valueTone === 'primary' && 'text-primary',
+          valueTone === 'primary' && 'text-accent',
           valueTone === 'warning' && 'text-warning',
           valueTone === 'default' && 'text-ink',
         )}

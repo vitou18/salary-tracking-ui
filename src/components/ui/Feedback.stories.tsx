@@ -51,7 +51,7 @@ export const CategoryBars: StoryObj = {
 export const Inverse: StoryObj = {
   render: () => (
     <div className="max-w-xl rounded-card bg-primary p-6">
-      <ProgressBar label="Spent this month" value={61} tone="inverse" hideLabel />
+      <ProgressBar label="Spent this month" value={61} hideLabel />
     </div>
   ),
 };

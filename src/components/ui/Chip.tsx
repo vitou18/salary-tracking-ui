@@ -28,7 +28,7 @@ export function Chip({
         'inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-pill border px-4 text-body transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-50',
         selected
-          ? 'border-primary bg-primary-tint font-medium text-primary'
+          ? 'border-accent bg-primary-tint font-medium text-accent'
           : 'border-border bg-surface text-ink hover:bg-subtle',
         className,
       )}

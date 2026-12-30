@@ -25,5 +25,5 @@ export const controlClasses = (invalid: boolean) =>
     'disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted',
     invalid
       ? 'border-danger focus:border-danger focus:ring-danger/25'
-      : 'border-border focus:border-primary focus:ring-primary/25',
+      : 'border-border focus:border-accent focus:ring-accent/25',
   );

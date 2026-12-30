@@ -68,7 +68,7 @@ export function ByCategory({
                       type="button"
                       onClick={() => onSelect(r.categoryId)}
                       aria-pressed={selected === r.categoryId}
-                      className="flex min-h-12 w-full items-center gap-2.5 py-2 text-left text-ink hover:text-primary"
+                      className="flex min-h-12 w-full items-center gap-2.5 py-2 text-left text-ink hover:text-accent"
                     >
                       <CategoryMark icon={icons.get(r.categoryId)} color={r.color} size="md" />
                       <span className="truncate">{r.name}</span>
@@ -86,7 +86,7 @@ export function ByCategory({
                   <td
                     className={cn(
                       'num py-2 text-right',
-                      change > 0 ? 'text-warning' : change < 0 ? 'text-primary' : 'text-muted',
+                      change > 0 ? 'text-warning' : change < 0 ? 'text-accent' : 'text-muted',
                     )}
                   >
                     {r.changePct === null && change > 0

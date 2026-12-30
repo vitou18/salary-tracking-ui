@@ -42,7 +42,7 @@ export function ColorSwatches({ label, value, onChange, error, className }: Colo
               className={cn(
                 'size-9 rounded-full transition-shadow',
                 'peer-checked:ring-2 peer-checked:ring-ink peer-checked:ring-offset-2 peer-checked:ring-offset-surface',
-                'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-primary',
+                'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-accent',
               )}
             />
           </label>

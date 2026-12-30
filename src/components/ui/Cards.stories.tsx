@@ -66,7 +66,7 @@ export const CardWithBars: StoryObj = {
       className="max-w-md"
       title="Where your money goes"
       action={
-        <a href="#report" className="font-medium text-primary hover:underline">
+        <a href="#report" className="font-medium text-accent hover:underline">
           Report
         </a>
       }
@@ -84,9 +84,9 @@ export const CardWithBars: StoryObj = {
 export const PrimaryCard: StoryObj = {
   render: () => (
     <Card tone="primary" className="max-w-md">
-      <p className="text-body opacity-90">Remaining this month</p>
-      <p className="num mt-1 text-[40px] font-bold leading-[48px]">$137.60</p>
-      <ProgressBar className="mt-4" label="Spent this month" value={61} tone="inverse" hideLabel />
+      <p className="text-body text-muted">Remaining this month</p>
+      <p className="num mt-1 text-display text-accent">$137.60</p>
+      <ProgressBar className="mt-4" label="Spent this month" value={61} hideLabel />
       <dl className="mt-4 grid grid-cols-3 gap-2 text-body">
         {[
           ['Income', '$350.00'],
@@ -148,7 +148,7 @@ export const ByCategoryTable: StoryObj = {
               </Td>
               <Td
                 align="right"
-                className={`num ${r.diff.startsWith('+') ? 'text-warning' : r.diff.startsWith('-') ? 'text-primary' : 'text-muted'}`}
+                className={`num ${r.diff.startsWith('+') ? 'text-warning' : r.diff.startsWith('-') ? 'text-accent' : 'text-muted'}`}
               >
                 {r.diff}
               </Td>

@@ -10,10 +10,11 @@ const TEXT_PAIRS: [text: ColorToken, background: ColorToken][] = [
   ['ink', 'subtle'], // avatar initials, disabled-looking rows
   ['muted', 'page'],
   ['muted', 'surface'],
-  ['primary', 'surface'], // text links, active tab
-  ['primary', 'page'],
-  ['primary', 'primary-tint'], // active nav item, "Saved" badge
+  ['accent', 'surface'], // text links, active tab, the Remaining amount
+  ['accent', 'page'],
+  ['accent', 'primary-tint'], // active nav item, "Saved" badge
   ['on-primary', 'primary'], // primary button
+  ['on-primary', 'primary-active'], // primary button, pressed
   ['warning', 'warning-tint'], // alert banner, "Over" badge
   ['warning', 'surface'], // over-limit numbers
   ['danger', 'surface'], // field errors
@@ -27,8 +28,7 @@ describe.each(['light', 'dark'] as const)('%s mode tokens', (mode) => {
     expect(contrastRatio(c[text], c[background])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('faded text reaches 4.5:1: Remaining card labels, unselected Segmented options', () => {
-    // Found by the M11 browser check: at 85 % the light labels were 4.41:1.
+  it('faded text reaches 4.5:1: unselected Segmented options', () => {
     const blend = (fg: string, bg: string, alpha: number) =>
       '#' +
       [1, 3, 5]
@@ -41,14 +41,17 @@ describe.each(['light', 'dark'] as const)('%s mode tokens', (mode) => {
             .padStart(2, '0'),
         )
         .join('');
-    const label = blend(c['on-primary'], c.primary, 0.9);
-    expect(contrastRatio(label, c.primary)).toBeGreaterThanOrEqual(4.5);
     // Unselected option of a Segmented control: ink at 65 % on the subtle track (muted was 4.39:1).
     expect(contrastRatio(blend(c.ink, c.subtle, 0.65), c.subtle)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('focus ring (primary) reaches 3:1 against the page', () => {
-    expect(contrastRatio(c.primary, c.page)).toBeGreaterThanOrEqual(3);
+  it('the on switch shows its knob: 3:1 between track and knob', () => {
+    expect(contrastRatio(c['on-accent'], c.accent)).toBeGreaterThanOrEqual(3);
+  });
+
+  it('focus ring and bars (accent) reach 3:1 against the page and cards', () => {
+    expect(contrastRatio(c.accent, c.page)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(c.accent, c.surface)).toBeGreaterThanOrEqual(3);
   });
 });
 

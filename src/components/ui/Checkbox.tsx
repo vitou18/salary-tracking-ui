@@ -6,7 +6,7 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   label: string;
 }
 
-/** Native checkbox, drawn as the sheet's teal box. Works with React Hook Form's `register`. */
+/** Native checkbox, drawn as a yellow box. Works with React Hook Form's `register`. */
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
   { label, className, disabled, ...rest },
   ref,
@@ -26,7 +26,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           disabled={disabled}
           className={cn(
             'peer h-5 w-5 cursor-pointer appearance-none rounded-[5px] border-2 border-border bg-surface transition-colors',
-            'checked:border-primary checked:bg-primary disabled:cursor-not-allowed',
+            'checked:border-accent checked:bg-primary disabled:cursor-not-allowed',
           )}
           {...rest}
         />

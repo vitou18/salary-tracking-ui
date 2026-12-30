@@ -38,14 +38,15 @@ export function Toggle({
       className={cn(
         'relative inline-flex h-7 w-12 shrink-0 items-center rounded-pill transition-colors',
         'disabled:cursor-not-allowed disabled:opacity-50',
-        checked ? 'bg-primary' : 'bg-muted/40',
+        checked ? 'bg-accent' : 'bg-muted/40',
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          'inline-block h-5 w-5 rounded-pill bg-white shadow transition-transform',
-          checked ? 'translate-x-6' : 'translate-x-1',
+          'inline-block h-5 w-5 rounded-pill shadow transition-transform',
+          // On the dark canvas the track is yellow, where a white knob would all but vanish.
+          checked ? 'translate-x-6 bg-on-accent' : 'translate-x-1 bg-white',
         )}
       />
     </button>
