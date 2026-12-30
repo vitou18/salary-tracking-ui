@@ -23,7 +23,10 @@ API_ORIGIN = "https://salary-tracking.api.vitou.site"
 # Worker adds the token, so no token reaches the browser and a plain <img src> works.
 # See worker/uploadsProxy.ts.
 UPLOADS_ORIGIN = "https://uploads.vitou.site"
-UPLOADS_PREFIX = "/files/uploads"
+# This app's own folder on the shared service, which hosts other projects too. Set in the
+# dashboard on 2026-12-30 and written here because `wrangler deploy` sets [vars] declaratively: a
+# value that lives only in the dashboard is silently reverted by the next build.
+UPLOADS_PREFIX = "/files/salary-tracking"
 # How the token is sent. Verified against production on 2026-12-30: an authenticated GET of a file
 # that does not exist answers 404, where an unauthenticated or wrongly-signed one answers 401 -- so
 # Bearer is right. Kept as vars rather than code in case the service ever changes; if uploads start
