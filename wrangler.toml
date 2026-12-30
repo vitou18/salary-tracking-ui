@@ -24,13 +24,14 @@ API_ORIGIN = "https://salary-tracking.api.vitou.site"
 # See worker/uploadsProxy.ts.
 UPLOADS_ORIGIN = "https://uploads.vitou.site"
 UPLOADS_PREFIX = "/files/uploads"
-# How the token is sent. The service answers the same "Missing or wrong token" whatever scheme is
-# tried, so this could not be discovered from outside -- if uploads come back 502 saying the
-# service answered 401, the token is reaching it under the wrong name. Try:
+# How the token is sent. Verified against production on 2026-12-30: an authenticated GET of a file
+# that does not exist answers 404, where an unauthenticated or wrongly-signed one answers 401 -- so
+# Bearer is right. Kept as vars rather than code in case the service ever changes; if uploads start
+# coming back 502 saying the service answered 401, this is the first thing to try:
 #   UPLOADS_AUTH_HEADER = "X-Api-Key" with UPLOADS_AUTH_PREFIX = ""
 UPLOADS_AUTH_HEADER = "Authorization"
 UPLOADS_AUTH_PREFIX = "Bearer "
 
-# UPLOADS_TOKEN is a secret, never a [vars] entry:
+# UPLOADS_TOKEN is a secret, never a [vars] entry. Already set on this Worker. To rotate it:
 #   wrangler secret put UPLOADS_TOKEN
 # Without it /uploads answers 503 and the icon picker says icons are not set up yet.
