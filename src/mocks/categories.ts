@@ -11,6 +11,12 @@ import type {
 import { parseAmountInput } from '@/lib/money';
 import { CATEGORY_COLORS } from '@/styles/tokens';
 import { getDb, saveDb, type StoredCategory } from './db';
+
+/** Where the API composes `iconUrl` from (docs/api/categories.md §4). */
+const UPLOADS = 'https://uploads.vitou.site/files/uploads';
+
+/** The API's rule for a category icon filename -- no slashes, no '..', and no svg. */
+const ICON = /^[A-Za-z0-9][A-Za-z0-9._-]{0,122}[.](png|jpe?g|webp|avif|gif)$/i;
 import { API, apiError, csrfFailed, invalid, withUser, type Details } from './respond';
 
 /** docs/api/categories.md, as a mock. */
@@ -23,6 +29,7 @@ function withCounts(userId: string, c: StoredCategory): Category {
   const db = getDb();
   return {
     ...c,
+    iconUrl: c.icon ? `${UPLOADS}/${c.icon}` : null,
     expenseCount: (db.expenses[userId] ?? []).filter((e) => e.categoryId === c.id).length,
     recurringCount: (db.recurring[userId] ?? []).filter((r) => r.categoryId === c.id).length,
   };
@@ -52,6 +59,25 @@ function check(
     if (!PALETTE.includes(color))
       details.push({ field: 'color', issue: `must be one of: ${PALETTE.join(', ')}` });
     else out.color = color;
+  }
+  if (body.icon !== undefined) {
+    if (body.icon === null) out.icon = null;
+    else {
+      // A full URL on the upload service is reduced to the filename, as the API does; any other
+      // URL is refused, because a caller-chosen one ends up in <img src>.
+      let name = String(body.icon).trim();
+      if (/^[a-z][a-z0-9+.-]*:/i.test(name)) {
+        name = name.startsWith(`${UPLOADS}/`) ? name.slice(UPLOADS.length + 1) : '';
+      }
+      name = name.split(/[?#]/)[0] ?? '';
+      if (!ICON.test(name) || name.includes('..')) {
+        details.push({
+          field: 'icon',
+          issue:
+            'must be a filename with no slashes and one of these extensions: png, jpg, jpeg, webp, avif, gif',
+        });
+      } else out.icon = name;
+    }
   }
   if (body.budget !== undefined) {
     const budget = body.budget as Money | null;
@@ -122,6 +148,7 @@ export const categoryHandlers = [
         id: crypto.randomUUID(),
         name: fields.name!,
         color: fields.color!,
+        icon: fields.icon ?? null,
         budget: fields.budget ?? null,
         sortOrder: fields.sortOrder ?? Math.max(0, ...list.map((c) => c.sortOrder)) + 1,
         archived: false,
@@ -157,6 +184,41 @@ export const categoryHandlers = [
       if (body.archived === false) Object.assign(c, { archived: false, archivedAt: null });
       saveDb();
       return HttpResponse.json<Envelope<Category>>({ data: withCounts(user.me.id, c) });
+    });
+  }),
+
+  // The whole order in one request (§2). Ids given are 1..n; anything left out follows after.
+  http.put(`${API}/categories/order`, async ({ request }) => {
+    const denied = csrfFailed(request);
+    if (denied) return denied;
+    const body = (await request.json()) as { ids?: unknown };
+    return withUser((user) => {
+      const ids = Array.isArray(body.ids) ? body.ids.map(String) : null;
+      if (!ids?.length) return invalid([{ field: 'ids', issue: 'give at least one category' }]);
+      if (new Set(ids).size !== ids.length)
+        return invalid([{ field: 'ids', issue: 'must not repeat a category' }]);
+
+      const list = categoriesOf(user.me.id);
+      const missing = ids.filter((id) => !list.some((c) => c.id === id));
+      if (missing.length) return notFound();
+
+      ids.forEach((id, i) => {
+        const found = list.find((c) => c.id === id)!;
+        if (found.sortOrder !== i + 1)
+          Object.assign(found, { sortOrder: i + 1, updatedAt: new Date().toISOString() });
+      });
+      sorted(list.filter((c) => !ids.includes(c.id))).forEach((c, i) => {
+        const ord = ids.length + i + 1;
+        if (c.sortOrder !== ord)
+          Object.assign(c, { sortOrder: ord, updatedAt: new Date().toISOString() });
+      });
+      saveDb();
+
+      const all = sorted(list).map((c) => withCounts(user.me.id, c));
+      return HttpResponse.json<Paged<Category>>({
+        data: all,
+        meta: { page: 1, pageSize: all.length, total: all.length },
+      });
     });
   }),
 

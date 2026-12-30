@@ -25,6 +25,45 @@ function isErrorBody(body: unknown): body is ApiErrorBody {
   );
 }
 
+/**
+ * The same ApiError, from a `fetch` Response.
+ *
+ * The icon upload goes through fetch rather than axios: a multipart body is exactly what fetch is
+ * for, and axios would send it through XMLHttpRequest. One error type either way, so nothing
+ * downstream has to know which call it came from.
+ */
+export async function errorFromResponse(response: Response): Promise<ApiError> {
+  const requestId = response.headers.get('x-request-id') ?? undefined;
+  const retryAfter = Number(response.headers.get('retry-after'));
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    // Not JSON -- a proxy or the platform answered, not the app.
+  }
+
+  if (isErrorBody(body)) {
+    const { code, message, details } = body.error;
+    return new ApiError(
+      response.status,
+      code,
+      message,
+      details ?? [],
+      requestId,
+      Number.isFinite(retryAfter) ? retryAfter : undefined,
+    );
+  }
+
+  return new ApiError(
+    response.status,
+    'UNKNOWN',
+    `Request failed with status ${String(response.status)}`,
+    [],
+    requestId,
+  );
+}
+
 export function toApiError(err: unknown): ApiError {
   if (err instanceof ApiError) return err;
   if (isAxiosError(err)) {

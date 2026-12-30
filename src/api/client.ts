@@ -31,6 +31,14 @@ export function setSessionExpiredHandler(handler: SessionExpiredHandler): void {
   onSessionExpired = handler;
 }
 
+/**
+ * Ends the session from a request that did not go through axios -- the icon upload uses fetch, and
+ * a dead session there has to send the person to Log in like anywhere else.
+ */
+export function reportSessionExpired(): void {
+  onSessionExpired();
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {

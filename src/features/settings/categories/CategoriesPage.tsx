@@ -18,9 +18,11 @@ import { cn } from '@/lib/cn';
 import { formErrorMessage } from '@/lib/formErrors';
 import { formatMoney, toMinor } from '@/lib/money';
 import { queryKeys } from '@/lib/queryKeys';
-import { listCategories, updateCategory } from './api';
+import { listCategories, reorderCategories, updateCategory } from './api';
 import { CategoryFormModal, type CategoryEdit } from './CategoryFormModal';
 import { DeleteCategoryDialog } from './DeleteCategoryDialog';
+import { SortableCategories, SortableRow } from './SortableCategories';
+import { iconSrc } from './uploads';
 
 /**
  * Settings › Categories (design: "Settings › Categories"). Spending comes from this month's
@@ -134,6 +136,52 @@ function CategoryLists({
   const active = categories.filter((c) => !c.archived);
   const archived = categories.filter((c) => c.archived);
 
+  /**
+   * The drag, applied to the cache first and then sent.
+   *
+   * The row has to stay where it was dropped, so the new order is written into the cache before
+   * the request goes out. The API numbers anything left out of `ids` after those listed, which is
+   * exactly what happens to the archived ones here -- so the optimistic list and the one that
+   * comes back agree.
+   */
+  const reorder = useMutation({
+    mutationFn: reorderCategories,
+    onSuccess: (list) => {
+      // Written straight in, not invalidated: the response is the complete list in the order
+      // already on screen, so a refetch would only make it flicker.
+      queryClient.setQueryData<Category[]>(queryKeys.categories(true), list);
+      queryClient.setQueryData<Category[]>(
+        queryKeys.categories(false),
+        list.filter((c) => !c.archived),
+      );
+    },
+    onError: () => {
+      // Refetched rather than rolled back to a snapshot: whatever else was in flight, the server's
+      // answer is the one thing guaranteed to be the real order.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.allCategories });
+    },
+  });
+
+  const activeIds = active.map((c) => c.id);
+  const names = Object.fromEntries(categories.map((c) => [c.id, c.name]));
+
+  const moveTo = (ids: string[]) => {
+    const byId = new Map(categories.map((c) => [c.id, c]));
+    const next = [
+      ...ids.flatMap((id, i) => {
+        const found = byId.get(id);
+        return found ? [{ ...found, sortOrder: i + 1 }] : [];
+      }),
+      ...archived.map((c, i) => ({ ...c, sortOrder: ids.length + i + 1 })),
+    ];
+    queryClient.setQueryData<Category[]>(queryKeys.categories(true), next);
+    queryClient.setQueryData<Category[]>(
+      queryKeys.categories(false),
+      next.filter((c) => !c.archived),
+    );
+    reorder.mutate(ids);
+  };
+
   const restore = useMutation({
     mutationFn: (c: Category) => updateCategory(c.id, { archived: false }),
     onSuccess: (c) => {
@@ -153,29 +201,46 @@ function CategoryLists({
             {t('categories.emptyHint')}
           </EmptyState>
         ) : (
-          <ul className="divide-y divide-border">
-            {active.map((c) => (
-              <li key={c.id} className="flex items-center gap-4 px-5 py-4">
-                <Swatch color={c.color} />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[16px] text-ink">{c.name}</p>
-                  <Status category={c} block={block} currency={currency} />
-                </div>
-                <IconButton
-                  icon="edit"
-                  variant="ghost"
-                  label={t('categories.edit', { name: c.name })}
-                  onClick={() => onEdit(c)}
-                />
-                <IconButton
-                  icon="delete"
-                  variant="ghost"
-                  label={t('categories.delete', { name: c.name })}
-                  onClick={() => onDelete(c)}
-                />
-              </li>
-            ))}
-          </ul>
+          <>
+            {reorder.isError && (
+              <AlertBanner
+                tone="danger"
+                role="alert"
+                className="mx-5 mt-5"
+                title={t('categories.reorderFailed')}
+              />
+            )}
+            <SortableCategories ids={activeIds} names={names} onReorder={moveTo}>
+              <ul className="divide-y divide-border">
+                {active.map((c) => (
+                  <SortableRow
+                    key={c.id}
+                    id={c.id}
+                    label={t('categories.reorder', { name: c.name })}
+                  >
+                    <Swatch category={c} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[16px] text-ink">{c.name}</p>
+                      <Status category={c} block={block} currency={currency} />
+                    </div>
+                    <IconButton
+                      icon="edit"
+                      variant="ghost"
+                      label={t('categories.edit', { name: c.name })}
+                      onClick={() => onEdit(c)}
+                    />
+                    <IconButton
+                      icon="delete"
+                      variant="ghost"
+                      label={t('categories.delete', { name: c.name })}
+                      onClick={() => onDelete(c)}
+                    />
+                  </SortableRow>
+                ))}
+              </ul>
+            </SortableCategories>
+            <p className="px-5 pb-4 text-body text-muted">{t('categories.reorderHint')}</p>
+          </>
         )}
       </Card>
 
@@ -207,7 +272,7 @@ function CategoryLists({
               <ul className="divide-y divide-border">
                 {archived.map((c) => (
                   <li key={c.id} className="flex items-center gap-4 py-3">
-                    <Swatch color={c.color} faded />
+                    <Swatch category={c} faded />
                     <p className="min-w-0 flex-1 truncate text-[16px] text-muted">{c.name}</p>
                     <Button
                       variant="secondary"
@@ -228,13 +293,21 @@ function CategoryLists({
   );
 }
 
-function Swatch({ color, faded }: { color: string; faded?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      style={{ backgroundColor: color }}
-      className={cn('size-11 shrink-0 rounded-control', faded && 'opacity-50')}
-    />
+/**
+ * The icon if there is one, otherwise the colour. `alt=""` because the name is right beside it:
+ * reading "Food, Food" helps nobody.
+ *
+ * The src comes from `iconSrc`, this app's own /uploads path, not from the API's `iconUrl` --
+ * that one points at the file service, which answers 401 without a token.
+ */
+function Swatch({ category, faded }: { category: Category; faded?: boolean }) {
+  const src = iconSrc(category.icon);
+  const className = cn('size-11 shrink-0 rounded-control', faded && 'opacity-50');
+
+  return src ? (
+    <img src={src} alt="" loading="lazy" className={cn(className, 'bg-subtle object-cover')} />
+  ) : (
+    <span aria-hidden="true" style={{ backgroundColor: category.color }} className={className} />
   );
 }
 

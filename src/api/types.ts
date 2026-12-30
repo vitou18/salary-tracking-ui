@@ -123,7 +123,18 @@ export interface Category {
   name: string;
   /** One of the twelve palette colours (§3), lower case. */
   color: string;
-  /** Monthly, in its own currency; null = no budget (§5). */
+  /**
+   * The uploaded icon as a bare filename, or null (§4). Null for the six defaults and for any
+   * category nobody has set one on; the colour swatch is the fallback.
+   */
+  icon: string | null;
+  /**
+   * The API's own absolute URL for the icon. **Not what to put in `<img src>`**: reading it
+   * needs the file service's token. Use `iconSrc()` from the categories feature, which points
+   * at this app's own /uploads proxy instead (worker/uploadsProxy.ts).
+   */
+  iconUrl: string | null;
+  /** Monthly, in its own currency; null = no budget (§6). */
   budget: Money | null;
   sortOrder: number;
   archived: boolean;
@@ -137,6 +148,8 @@ export interface Category {
 export interface CategoryBody {
   name: string;
   color: string;
+  /** A filename from the upload service, or omitted for no icon. */
+  icon?: string | null;
   budget?: Money | null;
   sortOrder?: number;
 }
@@ -144,8 +157,20 @@ export interface CategoryBody {
 /** A field left out is unchanged; `budget: null` clears it; `archived: false` restores. */
 export type CategoryPatch = Partial<Pick<Category, 'name' | 'color' | 'sortOrder'>> & {
   budget?: Money | null;
+  /** `null` removes the icon and leaves the colour swatch; left out, it is unchanged. */
+  icon?: string | null;
   archived?: false;
 };
+
+/** The whole order, top first (§2, PUT /categories/order). */
+export interface CategoryOrderBody {
+  ids: string[];
+}
+
+/** What POST /uploads answers, via this app's own Worker (worker/uploadsProxy.ts). */
+export interface UploadedFile {
+  filename: string;
+}
 
 /** DELETE answers which of the two happened (§1). */
 export type CategoryDeleteResult =

@@ -4,6 +4,7 @@ import { alertHandlers } from './alerts';
 import { dashboardHandlers } from './dashboard';
 import { expenseHandlers } from './expenses';
 import { reportHandlers } from './reports';
+import { uploadHandlers } from './uploads';
 import { API, apiError, csrfFailed, invalid, userAgentOf, withUser, type Details } from './respond';
 import type {
   Envelope,
@@ -423,4 +424,5 @@ export const handlers = [
   ...expenseHandlers,
   ...reportHandlers,
   ...alertHandlers,
+  ...uploadHandlers,
 ];

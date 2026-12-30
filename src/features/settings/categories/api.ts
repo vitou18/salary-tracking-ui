@@ -1,6 +1,7 @@
 import { api } from '@/api/client';
 import type {
   Category,
+  CategoryOrderBody,
   CategoryBody,
   CategoryDeleteResult,
   CategoryPatch,
@@ -22,6 +23,18 @@ export async function createCategory(body: CategoryBody): Promise<Category> {
 
 export async function updateCategory(id: string, patch: CategoryPatch): Promise<Category> {
   return (await api.patch<Envelope<Category>>(`/categories/${id}`, patch)).data.data;
+}
+
+/**
+ * The whole order in one request, top first (§2).
+ *
+ * Not a PATCH per moved row: that leaves the list half-reordered when one of them fails, and two
+ * drags racing interleave into an order nobody chose. Answers the complete list -- archived
+ * included, because anything left out of `ids` is renumbered after those listed.
+ */
+export async function reorderCategories(ids: string[]): Promise<Category[]> {
+  const body: CategoryOrderBody = { ids };
+  return (await api.put<Paged<Category>>('/categories/order', body)).data.data;
 }
 
 /** Deleted when never used, archived otherwise; the body says which (§1). */

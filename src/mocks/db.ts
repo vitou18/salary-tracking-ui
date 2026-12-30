@@ -48,7 +48,8 @@ export interface MockDb {
   resetTokens: Record<string, string>;
 }
 
-export type StoredCategory = Omit<Category, 'expenseCount' | 'recurringCount'>;
+/** `iconUrl` is composed when read, as the API composes it. */
+export type StoredCategory = Omit<Category, 'expenseCount' | 'recurringCount' | 'iconUrl'>;
 export type StoredExpense = Omit<Expense, 'category'> & { categoryId: string };
 export type StoredRecurring = Omit<RecurringExpense, 'category' | 'nextRunOn'> & {
   categoryId: string;
@@ -69,6 +70,7 @@ export function defaultCategories(at: string): StoredCategory[] {
     id: crypto.randomUUID(),
     name,
     color,
+    icon: null,
     budget: null,
     sortOrder: i + 1,
     archived: false,

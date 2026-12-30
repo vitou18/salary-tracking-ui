@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
 import { ApiError } from '@/api/errors';
@@ -12,6 +12,7 @@ import { CURRENCY_SIGN, parseAmountInput } from '@/lib/money';
 import { queryKeys } from '@/lib/queryKeys';
 import { CATEGORY_COLORS } from '@/styles/tokens';
 import { createCategory, listCategories, updateCategory } from './api';
+import { IconField } from './IconField';
 
 /** null = closed; 'new' = add; a category = edit it. */
 export type CategoryEdit = Category | 'new' | null;
@@ -78,6 +79,8 @@ function CategoryForm({
             .min(1, t('categories.nameRequired'))
             .max(60, t('categories.nameLong')),
           color: z.string(),
+          /** A filename from the upload service, or null for none. */
+          icon: z.string().nullable(),
           budget: z.string(),
         })
         .superRefine((v, ctx) => {
@@ -104,6 +107,7 @@ function CategoryForm({
     defaultValues: {
       name: category?.name ?? '',
       color: category?.color ?? CATEGORY_COLORS[0].hex,
+      icon: category?.icon ?? null,
       budget: budgetHere?.amount ?? '',
     },
   });
@@ -120,11 +124,18 @@ function CategoryForm({
       const amount = parseAmountInput(v.budget, currency);
       const budget: Money | null = amount === null ? null : { currency, amount };
       if (!category) {
-        return createCategory({ name: v.name, color: v.color, ...(budget ? { budget } : {}) });
+        return createCategory({
+          name: v.name,
+          color: v.color,
+          ...(v.icon ? { icon: v.icon } : {}),
+          ...(budget ? { budget } : {}),
+        });
       }
       const patch: CategoryPatch = {};
       if (v.name !== category.name) patch.name = v.name;
       if (v.color !== category.color) patch.color = v.color;
+      // null clears it; left out it is unchanged, so a rename cannot lose an icon.
+      if (v.icon !== category.icon) patch.icon = v.icon;
       // Empty clears only a budget in this currency; one set in the other currency stays.
       if (budget) {
         if (budget.amount !== budgetHere?.amount || !budgetHere) patch.budget = budget;
@@ -150,7 +161,7 @@ function CategoryForm({
         const issue = error.details.find((d) => d.field === 'budget.amount')!.issue;
         form.setError('budget', { type: 'server', message: issue });
       }
-      applyFieldErrors(error, form.setError, ['name', 'color']);
+      applyFieldErrors(error, form.setError, ['name', 'color', 'icon']);
     },
   });
 
@@ -162,6 +173,9 @@ function CategoryForm({
     },
   });
 
+  // useWatch, not form.watch(): watch() returns a fresh function each render, which stops the
+  // React Compiler memoizing anything it is passed to.
+  const pickedColor = useWatch({ control: form.control, name: 'color' });
   const errors = form.formState.errors;
   const fieldError = !!errors.name || !!errors.color || !!errors.budget;
   const failure = restore.isError
@@ -213,6 +227,19 @@ function CategoryForm({
             value={field.value}
             onChange={field.onChange}
             error={errors.color?.message}
+          />
+        )}
+      />
+
+      <Controller
+        control={form.control}
+        name="icon"
+        render={({ field }) => (
+          <IconField
+            value={field.value}
+            color={pickedColor}
+            disabled={save.isPending}
+            onChange={field.onChange}
           />
         )}
       />

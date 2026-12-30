@@ -10,11 +10,27 @@ directory = "./dist"
 binding = "ASSETS"
 # Any path that is not a file serves index.html, so React Router handles it.
 not_found_handling = "single-page-application"
-# Only /api/* runs the Worker (worker/index.ts); every other request is a static file.
-run_worker_first = ["/api/*"]
+# Only /api/* and /uploads/* run the Worker (worker/index.ts); every other request is a static file.
+run_worker_first = ["/api/*", "/uploads", "/uploads/*"]
 
 # Where worker/index.ts forwards /api/*. There is no separate staging API yet, so preview versions
 # use the same API (and the same accounts and data) as production.
 # TODO(owner): give previews the staging API once it exists.
 [vars]
 API_ORIGIN = "https://salary-tracking.api.vitou.site"
+
+# The file service for category icons. The app asks its own origin for /uploads/<name> and this
+# Worker adds the token, so no token reaches the browser and a plain <img src> works.
+# See worker/uploadsProxy.ts.
+UPLOADS_ORIGIN = "https://uploads.vitou.site"
+UPLOADS_PREFIX = "/files/uploads"
+# How the token is sent. The service answers the same "Missing or wrong token" whatever scheme is
+# tried, so this could not be discovered from outside -- if uploads come back 502 saying the
+# service answered 401, the token is reaching it under the wrong name. Try:
+#   UPLOADS_AUTH_HEADER = "X-Api-Key" with UPLOADS_AUTH_PREFIX = ""
+UPLOADS_AUTH_HEADER = "Authorization"
+UPLOADS_AUTH_PREFIX = "Bearer "
+
+# UPLOADS_TOKEN is a secret, never a [vars] entry:
+#   wrangler secret put UPLOADS_TOKEN
+# Without it /uploads answers 503 and the icon picker says icons are not set up yet.

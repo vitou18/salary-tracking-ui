@@ -7,12 +7,14 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleDollarSign,
+  ImagePlus,
   Download,
   Ellipsis,
   Eye,
   EyeOff,
   Funnel,
   Globe,
+  GripVertical,
   House,
   LayoutGrid,
   Lock,
@@ -35,7 +37,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-/** The 30 icons of the design's icon sheet (plus eye-off, sun, chevron-down), by its names. */
+/**
+ * The 30 icons of the design's icon sheet (plus eye-off, sun, chevron-down), by its names,
+ * and drag/image for the category reorder handle and the icon picker.
+ */
 export const ICONS = {
   home: House,
   report: ChartNoAxesColumn,
@@ -70,6 +75,9 @@ export const ICONS = {
   'eye-off': EyeOff,
   sun: Sun,
   'chevron-down': ChevronDown,
+  // Added with the category reorder and icon picker.
+  drag: GripVertical,
+  image: ImagePlus,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
