@@ -13,6 +13,9 @@ import {
   Skeleton,
 } from '@/components/ui';
 import { useCurrentUser } from '@/features/auth/session';
+import { CategoryMark } from '@/features/settings/categories/CategoryMark';
+import { useCategoryIcons } from '@/features/settings/categories/useCategoryIcons';
+
 import { getMonthlyReport } from '@/features/reports/api';
 import { SpendingList } from '@/features/spending/SpendingList';
 import { useCurrency } from '@/hooks/useCurrency';
@@ -308,6 +311,7 @@ function Summary({
 /** One bar per category: its share of this month's spending in this currency. */
 function WhereMoneyGoes({ block, month }: { block: DashboardCurrency; month: MonthKey }) {
   const { t } = useTranslation();
+  const icons = useCategoryIcons();
   const c = block.currency;
   const total = toMinor(block.spent, c);
   return (
@@ -332,11 +336,7 @@ function WhereMoneyGoes({ block, month }: { block: DashboardCurrency; month: Mon
               <li key={cat.categoryId}>
                 <div className="mb-1.5 flex items-baseline justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-2.5 text-[16px] text-ink">
-                    <span
-                      aria-hidden="true"
-                      className="size-3 shrink-0 rounded-sm"
-                      style={{ backgroundColor: cat.color }}
-                    />
+                    <CategoryMark icon={icons.get(cat.categoryId)} color={cat.color} size="md" />
                     <span className="truncate">{cat.name}</span>
                   </span>
                   <span className="shrink-0 text-[16px]">

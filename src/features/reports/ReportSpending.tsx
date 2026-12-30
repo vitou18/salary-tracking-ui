@@ -17,6 +17,8 @@ import { SpendingList } from '@/features/spending/SpendingList';
 import { formatDayHeading } from '@/lib/date';
 import { formatMoney, fromMinor, toMinor } from '@/lib/money';
 import { queryKeys } from '@/lib/queryKeys';
+import { CategoryMark } from '@/features/settings/categories/CategoryMark';
+import { useCategoryIcons } from '@/features/settings/categories/useCategoryIcons';
 import { listExpenses } from './api';
 
 const PAGE_SIZE = 20;
@@ -51,6 +53,7 @@ export function ReportSpending({
   onPage: (page: number) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const icons = useCategoryIcons();
   const [text, setText] = useState(filters.q ?? '');
 
   const pushed = useRef(filters.q ?? '');
@@ -144,6 +147,7 @@ export function ReportSpending({
               key={c.id}
               label={c.name}
               color={c.color}
+              mark={<CategoryMark icon={icons.get(c.id)} color={c.color} />}
               selected={filters.categoryId === c.id}
               onClick={() => onCategory(filters.categoryId === c.id ? null : c.id)}
             />

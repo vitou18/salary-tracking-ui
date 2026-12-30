@@ -3,6 +3,8 @@ import type { CategoryChange, Currency } from '@/api/types';
 import { Card } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { formatMoney, toMinor } from '@/lib/money';
+import { CategoryMark } from '@/features/settings/categories/CategoryMark';
+import { useCategoryIcons } from '@/features/settings/categories/useCategoryIcons';
 import { formatMonthName, type MonthKey } from '@/lib/month';
 
 /**
@@ -26,6 +28,7 @@ export function ByCategory({
   onSelect: (categoryId: string) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const icons = useCategoryIcons();
   const prevName = formatMonthName(previousMonth, i18n.language);
   return (
     <Card
@@ -67,11 +70,7 @@ export function ByCategory({
                       aria-pressed={selected === r.categoryId}
                       className="flex min-h-12 w-full items-center gap-2.5 py-2 text-left text-ink hover:text-primary"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="size-3 shrink-0 rounded-sm"
-                        style={{ backgroundColor: r.color }}
-                      />
+                      <CategoryMark icon={icons.get(r.categoryId)} color={r.color} size="md" />
                       <span className="truncate">{r.name}</span>
                     </button>
                   </th>

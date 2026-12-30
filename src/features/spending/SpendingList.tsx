@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import type { Expense } from '@/api/types';
+import { CategoryMark } from '@/features/settings/categories/CategoryMark';
+import { useCategoryIcons } from '@/features/settings/categories/useCategoryIcons';
 import { formatDate } from '@/lib/date';
 import { formatMoney } from '@/lib/money';
 
@@ -12,7 +14,8 @@ function initials(name: string): string {
 }
 
 /**
- * Spending rows as in the Dashboard design's "Today": badge, name, "Category · 12:30", and
+ * Spending rows as in the Dashboard design's "Today": badge (the category's icon, or its
+ * initials when it has none), name, "Category · 12:30", and
  * the amount as money out. Each row opens the item in the Add / Edit spending pop-up.
  * `showDate` adds the day for lists that span the month.
  */
@@ -24,6 +27,7 @@ export function SpendingList({
   showDate?: boolean;
 }) {
   const { i18n } = useTranslation();
+  const icons = useCategoryIcons();
   const { pathname, search } = useLocation();
   return (
     <ul className="divide-y divide-border">
@@ -36,12 +40,16 @@ export function SpendingList({
               to={{ pathname, search: `?${params}` }}
               className="-mx-2 flex items-center gap-4 rounded-control px-2 py-3 hover:bg-subtle/60"
             >
-              <span
-                aria-hidden="true"
-                className="grid size-11 shrink-0 place-items-center rounded-control bg-subtle text-body font-semibold text-ink"
-              >
-                {initials(e.category.name)}
-              </span>
+              {icons.has(e.category.id) ? (
+                <CategoryMark icon={icons.get(e.category.id)} color={e.category.color} size="lg" />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 shrink-0 place-items-center rounded-control bg-subtle text-body font-semibold text-ink"
+                >
+                  {initials(e.category.name)}
+                </span>
+              )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[16px] text-ink">{e.name}</span>
                 <span className="block truncate text-body text-muted">

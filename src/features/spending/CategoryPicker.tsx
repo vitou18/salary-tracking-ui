@@ -2,10 +2,13 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { Category } from '@/api/types';
+import { CategoryMark } from '@/features/settings/categories/CategoryMark';
+import { useCategoryIcons } from '@/features/settings/categories/useCategoryIcons';
 import { cn } from '@/lib/cn';
 
 /**
- * The category tiles of the Add spending design: three to a row, a colour dot and the name,
+ * The category tiles of the Add spending design: three to a row, the category's icon (or its
+ * colour when it has none) and the name,
  * the chosen one in primary. Native radios underneath (arrow keys, "Food, 1 of 6").
  */
 export function CategoryPicker({
@@ -22,6 +25,7 @@ export function CategoryPicker({
   const { t } = useTranslation();
   const name = useId();
   const errorId = `${name}-error`;
+  const icons = useCategoryIcons();
   return (
     <fieldset aria-describedby={error ? errorId : undefined} className="min-w-0">
       <div className="mb-2 flex items-baseline justify-between">
@@ -58,11 +62,7 @@ export function CategoryPicker({
                   error && 'border-danger',
                 )}
               >
-                <span
-                  aria-hidden="true"
-                  className="size-2.5 shrink-0 rounded-sm"
-                  style={{ backgroundColor: c.color }}
-                />
+                <CategoryMark icon={icons.get(c.id)} color={c.color} />
                 <span className="truncate">
                   {c.archived ? t('spending.archivedCategory', { name: c.name }) : c.name}
                 </span>
