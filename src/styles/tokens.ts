@@ -33,11 +33,14 @@ export const colors = {
     page: '#FAFAFA', // page background
     surface: '#FFFFFF', // cards, sheets, bars
     subtle: '#F5F5F5', // progress tracks, avatars, disabled, input fill
-    // The dashboard's summary card: dark in both modes, and its colour follows the piggy bank's
-    // mood (plenty left, running low, over budget). Text on it is light.
-    'hero-good': '#123D30',
-    'hero-tight': '#3D2C08',
-    'hero-over': '#4A1D35',
+    // The dashboard's summary card: dark in both modes, its colour follows the money face's mood
+    // (rich, good, nervous, nearly broke, over, broke). Text on it is light.
+    'hero-rich': '#1E5B3E',
+    'hero-good': '#24496E',
+    'hero-nervous': '#5A5016',
+    'hero-nearly': '#7B3B16',
+    'hero-over': '#7A2422',
+    'hero-broke': '#5E1A2C',
     'on-hero': '#FFFFFF', // the amount
     'on-hero-muted': '#DCD3D8', // labels and the figures under the amount
   },
@@ -59,9 +62,12 @@ export const colors = {
     page: '#0B0E11', // near-black, never pure black
     surface: '#1E2329',
     subtle: '#2B3139',
-    'hero-good': '#123D30',
-    'hero-tight': '#3D2C08',
-    'hero-over': '#4A1D35',
+    'hero-rich': '#1E5B3E',
+    'hero-good': '#24496E',
+    'hero-nervous': '#5A5016',
+    'hero-nearly': '#7B3B16',
+    'hero-over': '#7A2422',
+    'hero-broke': '#5E1A2C',
     'on-hero': '#FFFFFF',
     'on-hero-muted': '#DCD3D8',
   },

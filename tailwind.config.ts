@@ -46,9 +46,12 @@ export default {
         surface: color('surface'),
         subtle: color('subtle'),
         hero: {
+          rich: color('hero-rich'),
           good: color('hero-good'),
-          tight: color('hero-tight'),
+          nervous: color('hero-nervous'),
+          nearly: color('hero-nearly'),
           over: color('hero-over'),
+          broke: color('hero-broke'),
           ink: color('on-hero'),
           muted: color('on-hero-muted'),
         },

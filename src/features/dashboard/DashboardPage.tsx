@@ -34,8 +34,8 @@ import {
 } from '@/lib/month';
 import { queryKeys } from '@/lib/queryKeys';
 import { getDashboard } from './api';
-import { PiggyBank } from './PiggyBank';
-import { piggyMood } from './piggyMood';
+import { MoneyFace } from './MoneyFace';
+import { MOODS, moneyMood, type MoneyMood } from './moneyMood';
 import { alertText } from './alertText';
 import { DailyChart } from './DailyChart';
 
@@ -238,9 +238,9 @@ function Body({
 }
 
 /**
- * The month on one card: what is left (or spent, with no income), a piggy bank whose mood and
- * card colour follow it, then income, spent with its share of income, and safe per day. One
- * <section>, so its label names everything in it.
+ * The month on one card, coloured by mood: what the money face says, what is left (or spent,
+ * with no income) and the face itself; then a scale from relaxed to broke, and income, spent with
+ * its share of income, and safe per day. One <section>, so its label names everything in it.
  */
 function Summary({
   block,
@@ -269,55 +269,92 @@ function Summary({
         ? t('dashboard.remaining')
         : t('dashboard.remainingIn', { month: monthName });
 
-  const mood = piggyMood(income, remaining, c);
+  const mood = moneyMood({
+    currency: c,
+    income,
+    remaining,
+    spentToday: block.spentToday,
+    dailyLimit: block.dailyLimit,
+    daysInMonth: data.daysInMonth,
+    daysRemaining: data.daysRemaining,
+  });
+  // Exactly nothing left: the face is "over", but the words must not say "over your income".
+  const empty = mood === 'over' && remaining !== null && toMinor(remaining, c) === 0;
+  const note =
+    remaining === null
+      ? null
+      : empty
+        ? data.isCurrentMonth
+          ? t('dashboard.face.note.empty')
+          : t('dashboard.face.note.pastEmpty', { month: monthName })
+        : !data.isCurrentMonth
+          ? mood === 'broke' || mood === 'over'
+            ? t('dashboard.face.note.pastOver', { month: monthName })
+            : t('dashboard.face.note.pastLeft', { month: monthName })
+          : mood === 'nervous'
+            ? t('dashboard.face.note.nervous', { count: Math.max(1, data.daysRemaining) })
+            : t(`dashboard.face.note.${mood}`);
 
   return (
     <section
       aria-label={label}
-      className={cn(
-        'relative overflow-hidden rounded-card p-5 text-hero-ink',
-        mood === 'broke' ? 'bg-hero-over' : mood === 'worried' ? 'bg-hero-tight' : 'bg-hero-good',
-      )}
+      className={cn('overflow-hidden rounded-card text-hero-ink', HERO_BG[mood])}
     >
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-body text-hero-muted">{label}</p>
-          <p className="num mt-1 truncate text-[34px] font-bold leading-[42px]">
-            {formatMoney(remaining ?? block.spent, c)}
-          </p>
+      <div className="flex items-center gap-2 px-5 pt-5">
+        <div className="min-w-0 flex-1 pb-4">
+          {remaining === null ? (
+            <p className="text-body text-hero-muted">{label}</p>
+          ) : (
+            <p className="text-[17px] font-semibold leading-6">
+              {t(`dashboard.face.title.${mood}`)}
+            </p>
+          )}
+          <div className="mt-1">
+            {remaining !== null && <p className="sr-only">{label}</p>}
+            <p className="num truncate text-[34px] font-bold leading-[42px]">
+              {formatMoney(remaining ?? block.spent, c)}
+            </p>
+            {note && <p className="text-label font-normal text-hero-muted">{note}</p>}
+          </div>
         </div>
-        <PiggyBank mood={mood} className="-mr-1 h-24 w-28 shrink-0" />
+        <MoneyFace
+          mood={mood}
+          className="-mr-1 h-[112px] w-[112px] shrink-0 self-end lg:h-32 lg:w-32"
+        />
       </div>
 
-      <dl className="mt-5 grid grid-cols-3 gap-3 text-label">
-        <div className="min-w-0">
-          <dt className="font-normal text-hero-muted">{t('dashboard.income')}</dt>
-          <dd className="num mt-0.5 truncate font-semibold">
-            {income === null ? '—' : formatMoney(income, c)}
-          </dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="font-normal text-hero-muted">{t('dashboard.spent')}</dt>
-          <dd className="num mt-0.5 truncate font-semibold">
-            {formatMoney(block.spent, c)}
-            {pct !== null && (
-              <>
-                <span aria-hidden="true"> · {pct}%</span>
-                <span className="sr-only">, {t('dashboard.ofIncome', { pct })}</span>
-              </>
-            )}
-          </dd>
-        </div>
-        <div className="min-w-0 text-right">
-          <dt className="font-normal text-hero-muted">{t('dashboard.safePerDay')}</dt>
-          <dd className="num mt-0.5 truncate font-semibold">
-            {block.safePerDay === null ? '—' : formatMoney(block.safePerDay, c)}
-          </dd>
-        </div>
-      </dl>
+      <div className="bg-black/25">
+        <MoodScale mood={mood} />
+        <dl className="grid grid-cols-3 gap-3 px-5 pb-3.5 pt-3 text-label">
+          <div className="min-w-0">
+            <dt className="font-normal text-hero-muted">{t('dashboard.income')}</dt>
+            <dd className="num mt-0.5 truncate font-semibold">
+              {income === null ? '—' : formatMoney(income, c)}
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="font-normal text-hero-muted">{t('dashboard.spent')}</dt>
+            <dd className="num mt-0.5 truncate font-semibold">
+              {formatMoney(block.spent, c)}
+              {pct !== null && (
+                <>
+                  <span aria-hidden="true"> · {pct}%</span>
+                  <span className="sr-only">, {t('dashboard.ofIncome', { pct })}</span>
+                </>
+              )}
+            </dd>
+          </div>
+          <div className="min-w-0 text-right">
+            <dt className="font-normal text-hero-muted">{t('dashboard.safePerDay')}</dt>
+            <dd className="num mt-0.5 truncate font-semibold">
+              {block.safePerDay === null ? '—' : formatMoney(block.safePerDay, c)}
+            </dd>
+          </div>
+        </dl>
+      </div>
 
       {income === null && (
-        <p className="mt-4 text-body text-hero-muted">
+        <p className="px-5 pb-4 pt-3 text-body text-hero-muted">
           {t('dashboard.noIncome', { currency: c, month: monthName })}{' '}
           <Link
             to="/settings/income"
@@ -328,6 +365,52 @@ function Summary({
         </p>
       )}
     </section>
+  );
+}
+
+const HERO_BG: Record<MoneyMood, string> = {
+  rich: 'bg-hero-rich',
+  good: 'bg-hero-good',
+  nervous: 'bg-hero-nervous',
+  nearly: 'bg-hero-nearly',
+  over: 'bg-hero-over',
+  broke: 'bg-hero-broke',
+};
+
+/** The scale's steps, from relaxed to broke: decorative, the words above already say it. */
+const SCALE: Record<MoneyMood, string> = {
+  rich: 'bg-[#4FBF7A]',
+  good: 'bg-[#5AA9E6]',
+  nervous: 'bg-[#E8C440]',
+  nearly: 'bg-[#F0A03C]',
+  over: 'bg-[#EC6A4C]',
+  broke: 'bg-[#E0506A]',
+};
+
+/** Six steps from relaxed to broke, with a small face on the one the month is at. */
+function MoodScale({ mood }: { mood: MoneyMood }) {
+  const { t } = useTranslation();
+  return (
+    <div aria-hidden="true" className="px-5 pt-4">
+      <div className="flex items-center gap-1.5">
+        {MOODS.map((m) => (
+          <div key={m} className="relative flex h-6 flex-1 items-center justify-center">
+            <span
+              className={cn('h-1.5 w-full rounded-pill', SCALE[m], m === mood ? '' : 'opacity-35')}
+            />
+            {m === mood && (
+              <span className="absolute grid h-6 w-6 place-items-center rounded-full bg-white/90 ring-2 ring-white">
+                <MoneyFace mood={m} bust={false} className="h-5 w-5" />
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between text-[12px] leading-4 text-hero-muted">
+        <span>{t('dashboard.face.relaxed')}</span>
+        <span>{t('dashboard.face.broke')}</span>
+      </div>
+    </div>
   );
 }
 

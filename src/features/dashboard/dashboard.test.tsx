@@ -6,6 +6,7 @@ import { addMonths, formatMonth, type MonthKey } from '@/lib/month';
 import { getDb } from '@/mocks/db';
 import { meFixture } from '@/mocks/fixtures';
 import { renderApp } from '@/test/renderApp';
+import { moneyMood } from './moneyMood';
 
 const id = meFixture.id;
 const today = localDate(meFixture.timezone);
@@ -32,12 +33,22 @@ describe('Dashboard', () => {
     expect(screen.getByText('Remaining this month').parentElement).toHaveTextContent(
       `Remaining this month$167.80`,
     );
-    // Under the amount: income, spent with its share, safe per day; the pig is content (48% left).
+    // Under the amount: income, spent with its share, safe per day.
     const figures = screen.getByText('Income').closest('dl')!;
     expect(figures).toHaveTextContent(
       `Income$350.00Spent$182.20 · 52%, 52% of incomeSafe per day${cents(safePerDay)}`,
     );
-    expect(document.querySelector('svg[data-mood]')).toHaveAttribute('data-mood', 'okay');
+    // The face follows the month's pace, so what it shows depends on today's date.
+    const expected = moneyMood({
+      currency: 'USD',
+      income: '350.00',
+      remaining: '167.80',
+      spentToday: '19.25',
+      dailyLimit: cents(limit).slice(1),
+      daysInMonth,
+      daysRemaining: daysInMonth - day + 1,
+    });
+    expect(document.querySelector('svg[data-mood]')).toHaveAttribute('data-mood', expected);
     // Riel spending exists, but only dollars are shown.
     expect(screen.queryByText(/៛/)).not.toBeInTheDocument();
   });

@@ -19,12 +19,18 @@ const TEXT_PAIRS: [text: ColorToken, background: ColorToken][] = [
   ['warning', 'surface'], // over-limit numbers
   ['danger', 'surface'], // field errors
   ['danger', 'danger-tint'], // Log out button
-  ['on-hero', 'hero-good'], // summary card amount, by mood
-  ['on-hero', 'hero-tight'],
+  ['on-hero', 'hero-rich'], // summary card, by mood
+  ['on-hero-muted', 'hero-rich'],
+  ['on-hero', 'hero-good'],
+  ['on-hero-muted', 'hero-good'],
+  ['on-hero', 'hero-nervous'],
+  ['on-hero-muted', 'hero-nervous'],
+  ['on-hero', 'hero-nearly'],
+  ['on-hero-muted', 'hero-nearly'],
   ['on-hero', 'hero-over'],
-  ['on-hero-muted', 'hero-good'], // summary card labels and figures
-  ['on-hero-muted', 'hero-tight'],
   ['on-hero-muted', 'hero-over'],
+  ['on-hero', 'hero-broke'],
+  ['on-hero-muted', 'hero-broke'],
 ];
 
 describe.each(['light', 'dark'] as const)('%s mode tokens', (mode) => {

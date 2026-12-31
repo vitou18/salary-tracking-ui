@@ -35,24 +35,21 @@
   }
 }
 
-/* The dashboard piggy bank (PiggyBank.tsx). Still for anyone who asks for less motion. */
+/* The dashboard money face (MoneyFace.tsx). Still for anyone who asks for less motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .pig-bob {
-    animation: pig-bob 2.4s ease-in-out infinite;
+  .face-bob {
+    animation: face-bob 2.4s ease-in-out infinite;
   }
-  .pig-shake {
-    transform-origin: 70px 100px;
-    animation: pig-shake 3s ease-in-out infinite;
+  .face-shake {
+    transform-origin: 60px 110px;
+    animation: face-shake 3s ease-in-out infinite;
   }
-  .pig-coin {
-    animation: pig-coin 2.4s ease-in infinite;
-  }
-  .pig-drip {
-    animation: pig-drip 1.8s ease-in infinite;
+  .face-drip {
+    animation: face-drip 1.8s ease-in infinite;
   }
 }
 
-@keyframes pig-bob {
+@keyframes face-bob {
   0%,
   100% {
     transform: translateY(0);
@@ -62,7 +59,7 @@
   }
 }
 
-@keyframes pig-shake {
+@keyframes face-shake {
   0%,
   80%,
   100% {
@@ -82,26 +79,7 @@
   }
 }
 
-@keyframes pig-coin {
-  0% {
-    transform: translateY(-10px);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  60% {
-    transform: translateY(18px);
-    opacity: 1;
-  }
-  70%,
-  100% {
-    transform: translateY(18px);
-    opacity: 0;
-  }
-}
-
-@keyframes pig-drip {
+@keyframes face-drip {
   0% {
     transform: translateY(0);
     opacity: 1;

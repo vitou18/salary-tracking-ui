@@ -364,7 +364,32 @@
       "thresholdTitle": "You've used {{pct}}% of this month's income",
       "thresholdBody": "{{actual}} spent so far. {{pct}}% of your income is {{limit}}."
     },
-    "ofIncome": "{{pct}}% of income"
+    "ofIncome": "{{pct}}% of income",
+    "face": {
+      "title": {
+        "rich": "Feeling rich!",
+        "good": "All good.",
+        "nervous": "Getting nervous…",
+        "nearly": "Ouch. Nearly broke.",
+        "over": "Ouch! Why did I spend so much?",
+        "broke": "It hurts!"
+      },
+      "note": {
+        "rich": "left this month. Enjoy it.",
+        "good": "left this month. Keep going.",
+        "nervous_one": "left for {{count}} day. Slow down.",
+        "nervous_other": "left for {{count}} days. Slow down.",
+        "nearly": "left. That’s one more coffee.",
+        "empty": "nothing left. Cut back now.",
+        "over": "over your income. Cut back now.",
+        "broke": "over your income. Stop.",
+        "pastLeft": "left in {{month}}.",
+        "pastEmpty": "nothing left in {{month}}.",
+        "pastOver": "over your income in {{month}}."
+      },
+      "relaxed": "Relaxed",
+      "broke": "Broke"
+    }
   },
   "reports": {
     "title": "Monthly report",
