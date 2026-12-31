@@ -6,6 +6,7 @@ export { Chip, type ChipProps } from './Chip';
 export { ColorSwatches, type ColorSwatchesProps } from './ColorSwatches';
 export { Icon, type IconProps } from './Icon';
 export { ICONS, type IconName } from './icons';
+export { SolidIcon, type SolidIconName } from './SolidIcon';
 export { Input, type InputProps } from './Input';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './Segmented';

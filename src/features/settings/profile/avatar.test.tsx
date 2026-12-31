@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -102,17 +102,22 @@ describe('Settings › Profile › picture', () => {
     expect(img).toHaveAttribute('src', '/uploads/face.png');
   });
 
-  it('shows the picture in the phone app bar, and the initials when there is none', async () => {
+  it('shows the picture on the Home header, and the initials when there is none', async () => {
     me().avatar = 'face.png';
     const { unmount } = renderApp('/', { signedIn: true });
 
-    const link = await screen.findByRole('link', { name: 'Profile' });
+    // The bar has a Profile link too (an icon); the picture is the one on the page.
+    const link = await within(await screen.findByRole('main')).findByRole('link', {
+      name: 'Profile',
+    });
     expect(link.querySelector('img')).toHaveAttribute('src', '/uploads/face.png');
     unmount();
 
     me().avatar = null;
     renderApp('/', { signedIn: true });
-    const plain = await screen.findByRole('link', { name: 'Profile' });
+    const plain = await within(await screen.findByRole('main')).findByRole('link', {
+      name: 'Profile',
+    });
     expect(plain.querySelector('img')).toBeNull();
     expect(plain).toHaveTextContent(/^[A-Z]{1,2}Profile$/);
   });

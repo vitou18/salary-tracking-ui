@@ -1,5 +1,19 @@
 import { cn } from '@/lib/cn';
 import { ICONS, type IconName } from './icons';
+import { SolidIcon, type SolidIconName } from './SolidIcon';
+
+/** Icons drawn solid (things), by their name here; every other name stays a line (controls). */
+const SOLID: Partial<Record<IconName, SolidIconName>> = {
+  home: 'home',
+  report: 'report',
+  settings: 'settings',
+  user: 'profile',
+  wallet: 'wallet',
+  category: 'category',
+  bell: 'bell',
+  alert: 'alert',
+  download: 'download',
+};
 
 export interface IconProps {
   name: IconName;
@@ -10,8 +24,13 @@ export interface IconProps {
   className?: string;
 }
 
-/** 2 px stroke, round caps and joins, colour from `currentColor`, as the sheet specifies. */
+/**
+ * Things are solid (see `SOLID`); controls are a 2 px stroke with round caps and joins. Colour
+ * comes from `currentColor` either way.
+ */
 export function Icon({ name, size = 20, label, className }: IconProps) {
+  const solid = SOLID[name];
+  if (solid) return <SolidIcon name={solid} size={size} label={label} className={className} />;
   const Glyph = ICONS[name];
   return (
     <Glyph

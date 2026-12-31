@@ -1,9 +1,9 @@
-import type { IconName } from '@/components/ui';
+import type { SolidIconName } from '@/components/ui';
 
 export interface NavItem {
   to: string;
   end: boolean;
-  icon: IconName;
+  icon: Extract<SolidIconName, 'home' | 'report' | 'settings'>;
   /** Label in the desktop sidebar. */
   labelKey: 'nav.dashboard' | 'nav.reports' | 'nav.settings';
   /** Shorter label in the phone bottom bar (design: Home · Report · Settings). */
