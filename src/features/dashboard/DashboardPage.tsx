@@ -88,7 +88,7 @@ export function DashboardPage() {
       <header className="flex items-center gap-3">
         {/* The sidebar shows the name on a desktop; on a phone the greeting stands in for it. */}
         <h1 className="sr-only">{t('app.name')}</h1>
-        <ProfileAvatar name={me.fullName} avatar={me.avatar} className="-ml-1" />
+        <ProfileAvatar name={me.fullName} avatar={me.avatar} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-h2 text-ink">{t('dashboard.hello', { name: me.fullName })}</p>
           {todayLabel && <p className="truncate text-label font-normal text-muted">{todayLabel}</p>}

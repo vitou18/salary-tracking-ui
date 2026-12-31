@@ -50,7 +50,7 @@ export function AlertsPage() {
   });
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <p className="text-[15px] text-muted">{t('alerts.subtitle')}</p>
       <div className="mt-5">
         {settings.isPending || dashboard.isPending ? (

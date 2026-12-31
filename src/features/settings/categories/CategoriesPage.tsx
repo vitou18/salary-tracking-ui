@@ -55,7 +55,7 @@ export function CategoriesPage() {
   const block = dashboard.data?.currencies.find((c) => c.currency === currency);
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <div className="flex items-start justify-between gap-4">
         <p className="text-[15px] text-muted">{t('categories.subtitle')}</p>
         <Button

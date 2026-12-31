@@ -31,7 +31,7 @@ export function SettingsHome() {
   const update = useUpdateMe();
 
   return (
-    <div className="max-w-2xl space-y-section">
+    <div className="space-y-section">
       <h1 className="text-h1 text-ink">{t('pages.settings')}</h1>
 
       <section

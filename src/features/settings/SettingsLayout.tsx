@@ -18,7 +18,7 @@ export function SettingsLayout() {
 
   if (!title) return <PageOutlet />;
   return (
-    <div className="max-w-2xl">
+    <div>
       <div className="mb-3 flex items-center gap-4">
         <Link
           to="/settings"

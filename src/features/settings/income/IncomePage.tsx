@@ -33,7 +33,7 @@ export function IncomePage() {
   const settings = useQuery({ queryKey: queryKeys.incomeSettings, queryFn: getIncomeSettings });
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <p className="text-[15px] text-muted">{t('income.subtitle')}</p>
       <div className="mt-5">
         {settings.isPending ? (

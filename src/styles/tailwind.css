@@ -7,6 +7,12 @@
 @tailwind utilities;
 
 @layer base {
+  /* Keep room for the scrollbar on every page, so a short page (no scrollbar) and a long one
+     put their centred content in the same place. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply bg-page font-sans text-body text-ink;
   }
