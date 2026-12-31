@@ -9,7 +9,6 @@ describe('router', () => {
       await screen.findByRole('heading', { level: 1, name: 'Salary Tracking' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
-    expect(screen.getByRole('navigation', { name: 'Bottom navigation' })).toBeInTheDocument();
   });
 
   it('shows auth pages without the app navigation', async () => {

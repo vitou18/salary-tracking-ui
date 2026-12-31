@@ -69,7 +69,7 @@ export function SpendingModalHost() {
       </Modal>
       <p
         role="status"
-        className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-sm rounded-control bg-ink px-4 py-3 text-center text-body font-medium text-surface shadow-pop empty:hidden lg:bottom-8"
+        className="fixed inset-x-4 bottom-24 z-40 mx-auto max-w-sm rounded-control bg-ink px-4 py-3 text-center text-body font-medium text-surface shadow-pop empty:hidden"
       >
         {message}
       </p>

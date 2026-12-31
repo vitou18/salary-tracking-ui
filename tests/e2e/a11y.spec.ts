@@ -103,7 +103,7 @@ test('the skip link is the first stop and moves focus to the page', async ({ pag
 test('pop-ups open from the keyboard, close with Esc and give focus back', async ({ page }) => {
   await logIn(page);
 
-  // Add spending: the visible button (top bar on desktop, round + on phones).
+  // Add spending: the round + in the bottom bar.
   const add = page.getByRole('link', { name: 'Add spending' }).filter({ visible: true });
   await add.focus();
   await page.keyboard.press('Enter');
